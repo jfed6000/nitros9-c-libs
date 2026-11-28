@@ -1,7 +1,7 @@
 # Graphics tests
 
 Screenshot-based regression tests for the CoCo 3 graphics programs in this
-repo (`maze`, ...). Each test is a small **scenario** -- a Lua script that
+repo (`wintest`, ...). Each test is a small **scenario** -- a Lua script that
 drives emulated time and asks the harness to capture the screen at chosen
 moments -- paired with reference PNGs (*goldens*) checked into the repo. A
 run boots the test in headless MAME (the existing `coco-dev` image), captures
@@ -32,7 +32,7 @@ suppresses) and the natural keyboard to mimic an interactive session:
 ```
 graphictest/
   README.md                  -- this file
-  maze.c / wintest.c         -- the programs under test (built onto the recipe disk)
+  wintest.c         -- the programs under test (built onto the recipe disk)
   shared/
     gxtest.lua               -- the scenario API loaded by MAME via -autoboot_script
     compare.py               -- pixel-diff / SSIM comparator with optional masks
@@ -92,11 +92,11 @@ PEP 668 blocks pip.
 make graphics-test MAME_ROMPATH=/path/to/roms
 
 # one scenario, fast iteration
-make graphics-test-maze MAME_ROMPATH=/path/to/roms
+make graphics-test-wintest MAME_ROMPATH=/path/to/roms
 
 # regenerate goldens (requires explicit confirmation)
 make graphics-update CONFIRM=1 MAME_ROMPATH=/path/to/roms
-make graphics-update-maze CONFIRM=1 MAME_ROMPATH=/path/to/roms
+make graphics-update-wintest CONFIRM=1 MAME_ROMPATH=/path/to/roms
 ```
 
 Each scenario boots in its own MAME instance, so they're independent and
@@ -130,3 +130,6 @@ When the program legitimately changes (a new feature, a fixed render bug),
 the new truth, then `make graphics-update-<name> CONFIRM=1` to bless.
 Goldens are reviewed in PRs because they live in git.
 </content>
+
+The standalone maze demo and its graphics scenario moved to
+[nitros9-apps/maze](https://github.com/nitros9project/nitros9-apps/tree/main/maze).
