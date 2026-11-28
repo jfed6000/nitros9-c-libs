@@ -166,7 +166,7 @@ filtered through composite mode.
 - **`_cgfx_dwset(type=1, …, szy=24)` only renders rows 0..21** in
   practice, even though the docs would lead you to expect 24 rows. Pass
   `szy=25` to get the full 0..22 (23 usable rows). The matching `+1`
-  also appears in `graphictest/maze.c` for type-6 (graphics) windows
+  also appears in `maze/maze.c` in the nitros9-apps repository for type-6 (graphics) windows
   with the comment "up one line for modern screen drivers".
 
 - **`_cgfx_font` with a different-width buffer resets cursor X to 0**.

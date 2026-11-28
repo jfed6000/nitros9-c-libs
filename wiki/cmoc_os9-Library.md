@@ -102,7 +102,7 @@ The unittest tree covers:
 - time and date helpers
 - compatibility helper functions
 
-It also contains a small number of CoCo 3-specific graphics programs, notably `wintest` and `maze`, which are better treated as manual graphics tests than as headless unit tests. Both now live under `graphictest/` instead of `unittest/`.
+It also contains a small number of CoCo 3-specific graphics programs, notably `wintest`, which are better treated as manual graphics tests than as headless unit tests. Graphics tests live under `graphictest/` instead of `unittest/`. The standalone maze application lives in [nitros9-apps/maze](https://github.com/nitros9project/nitros9-apps/tree/main/maze).
 
 Representative test commands include:
 

@@ -44,7 +44,7 @@ fi
 mkdir -p "$RESULTS_DIR/actual" "$RESULTS_DIR/diff" "$RESULTS_DIR/golden" "$RESULTS_DIR/mame-snap"
 
 # Per-scenario disk: inject a startup that auto-runs PROGRAM and writes a
-# completion sentinel. wintest/maze loop until SPACE; -seconds_to_run ends MAME.
+# completion sentinel. wintest loops until SPACE; -seconds_to_run ends MAME.
 disk="$RESULTS_DIR/disk.dsk"
 cp "$DISK_SRC" "$disk"
 # Use the recipe's own startup verbatim, which leaves us at the OS-9 shell
@@ -85,7 +85,7 @@ package.path = "$abs_shared/?.lua;" .. package.path
 --      shell does.
 -- Force the coco3 monitor type to RGB so colors are consistent across
 -- hosts (composite mode has phasing artifacts that make goldens flaky).
-manager.machine.ioport.ports[":screen_config"].fields["Monitor Type"]:set_value(1)
+manager.machine.ioport.ports[":screen_config"].fields["Monitor Type"].user_value = 1
 
 -- Single :post() with the whole short string works (the natkeyboard
 -- handles inter-char timing internally); chunked per-char posting drops
