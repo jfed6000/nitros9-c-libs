@@ -3,6 +3,7 @@
 #include <sys/types.h>
 #include <string.h>
 #include <os.h>
+#include <errno.h>
 
 static int failed;
 
@@ -44,43 +45,117 @@ void test_modlink_modunlink()
     }
 }
 
-void test_fork()
+static void check(const char *name, int actual, int expected)
 {
-    const char *module = "mdir";
-    void *modaddr, *paramaddr;
-    int paramsize = 1;
-    int type = Prgrm;
-    int lang = Objct;
-    int datasize = 1;
-    int pid;
-
-    error_code result = _os_fork(module, paramsize, paramaddr, lang, type, datasize, &pid);
-    if (result == 0)
-    {
-        printf("%s [PASS] _os_fork(\"%s\", %d, $%X, $%X, $%X, %d, [$%X]) = %d\n", __func__, module, paramsize, paramaddr, lang, type, datasize, &pid, result);
-        int status;
-        int child_pid = _os_wait(&status);
-        if (child_pid >= 0)
-        {
-            printf("%s [PASS] _os_wait([$%X]) -> pid=%d status=%d\n", __func__, &status, child_pid, status);
-        }
-        else
-        {
-            printf("%s [FAIL] _os_wait([$%X]) = %d\n", __func__, &status, child_pid);
-            failed = 1;
-        }
-    }
-    else
-    {
-        printf("%s [FAIL] _os_fork(\"%s\", %d, $%X, $%X, $%X, %d, [$%X]) = %d\n", __func__, module, paramsize, paramaddr, lang, type, datasize, &pid, result);
+    if (actual != expected) {
+        printf("forktest [FAIL] %s actual=%d expected=%d\n", name, actual, expected);
         failed = 1;
-    }
+    } else
+        printf("forktest [PASS] %s\n", name);
 }
 
-int main()
+static void no_children(void)
 {
-    test_modlink_modunlink();
-	test_fork();
+    int status = 0x5a5a;
+    int result;
+    errno = 0;
+    result = _os_wait(&status);
+    check("wait without children", result, -1);
+    check("wait error errno", errno, E_NOCHLD);
+    check("wait error preserves status", status, 0x5a5a);
+}
 
-	return failed;
+static int spawn(int code, int parent)
+{
+    char params[80];
+    int pid = -1;
+    int err;
+    /* CR ends the OS-9 parameter area; the length is bytes, not pages. */
+    sprintf(params, "child Token-09_aZ %d %d\r", code, parent);
+    err = _os_fork("forktest", strlen(params), params, Objct, Prgrm, 0, &pid);
+    check("fork controlled child", err, 0);
+    if (err != 0)
+        return -1;
+    if (pid <= 0 || pid > 255 || pid == parent) {
+        printf("forktest [FAIL] invalid child pid=%d parent=%d\n", pid, parent);
+        failed = 1;
+    }
+    /* F$Fork must have copied the parameter area before returning. */
+    memset(params, 'X', sizeof(params));
+    return pid;
+}
+
+static void reap(int pid, int expected)
+{
+    int status = 0x5a5a;
+    int waited = _os_wait(&status);
+    check("wait returns forked PID", waited, pid);
+    check("child parameters and exit byte", status, expected);
+}
+
+static int child(int argc, char **argv)
+{
+    int pid = -1;
+    if (argc != 5 || strcmp(argv[2], "Token-09_aZ") != 0) {
+        printf("forktest [FAIL] child parameter copy/argument count\n");
+        return 99;
+    }
+    if (_os_getpid(&pid) != 0 || pid <= 0 || pid == atoi(argv[4])) {
+        printf("forktest [FAIL] child process identity\n");
+        return 99;
+    }
+    return atoi(argv[3]);
+}
+
+int main(int argc, char **argv)
+{
+    int parent = -1;
+    int i, pid, first, second, waited, status, count;
+    static int codes[] = {0, 37, 128, 200, 255};
+    static char params[] = "\r";
+    int err;
+
+    if (argc > 1)
+        return child(argc, argv);
+    test_modlink_modunlink();
+    check("parent identity", _os_getpid(&parent), 0);
+    no_children();
+
+    pid = 0x5a5a;
+    errno = 0;
+    err = _os_fork("zzmissingchild", 1, params, Objct, Prgrm, 0, &pid);
+    check("missing executable", err, E_PNNF);
+    check("fork error errno", errno, E_PNNF);
+    check("fork error preserves PID", pid, 0x5a5a);
+    no_children();
+
+    for (i = 0; i < 15; ++i) {
+        pid = spawn(codes[i % 5], parent);
+        if (pid < 0) break;
+        reap(pid, codes[i % 5]);
+        no_children();
+    }
+
+    pid = spawn(37, parent);
+    if (pid >= 0)
+        check("wait with NULL status", _os_wait(NULL), pid);
+    no_children();
+
+    /* Completion order is deliberately unspecified. Match each status to
+       its returned PID, and require each child to be reaped exactly once. */
+    first = spawn(37, parent);
+    second = spawn(200, parent);
+    if (first >= 0 && second >= 0)
+        check("simultaneous children have distinct PIDs", first != second, 1);
+    count = (first >= 0) + (second >= 0);
+    for (i = 0; i < count; ++i) {
+        status = 0x5a5a;
+        waited = _os_wait(&status);
+        if (waited == first) { check("first child status", status, 37); first = -1; }
+        else if (waited == second) { check("second child status", status, 200); second = -1; }
+        else { printf("forktest [FAIL] unexpected/repeated PID=%d\n", waited); failed = 1; }
+    }
+    no_children();
+    if (!failed) printf("forktest [PASS] process contracts complete\n");
+    return failed;
 }
