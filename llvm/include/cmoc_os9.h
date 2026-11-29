@@ -10,11 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+#include <types.h>
 #include <time.h>
 #include <unistd.h>
 typedef int error_code;
-typedef int process_id;
-typedef int status_code;
 typedef unsigned char byte;
 typedef byte BOOL;
 typedef int path_id;
