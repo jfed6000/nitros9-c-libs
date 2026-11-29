@@ -17,9 +17,9 @@ int datlink(const char *name, char **data, int *space) {
     errno = E$BPAddr;
     return -1;
   }
-  e = cmoc_os_modlink(name, 0, 4, &header);
+  e = cmoc_os_modlink(name, 0, 0x40, &header);
   if (e == E$MNF)
-    e = cmoc_os_modload(name, 0, 4, &header);
+    e = cmoc_os_modload(name, 0, 0x40, &header);
   if (e)
     return -1;
   m = header;
@@ -65,7 +65,7 @@ char *getdrive(void) {
   void *header;
   mod_config *m;
   unsigned offset, n;
-  if (cmoc_os_modlink("init", 0, 12, &header))
+  if (cmoc_os_modlink("init", 0, 0xc0, &header))
     return 0;
   m = header;
   offset = m->m_sysdrive;

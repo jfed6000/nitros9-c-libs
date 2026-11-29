@@ -13,6 +13,8 @@
 #include <time.h>
 #include <unistd.h>
 typedef int error_code;
+typedef int process_id;
+typedef int status_code;
 typedef unsigned char byte;
 typedef byte BOOL;
 typedef int path_id;
@@ -311,7 +313,7 @@ void u2otime(struct os_time *, const struct tm *);
 void pffinit(void);
 char *ftoa(char out[38], float);
 char *pffloat(int, int, float **);
-int cmoc_os_wait(int *);
+error_code cmoc_os_wait(process_id *, status_code *);
 int cmoc_legacy_getuid(void);
 int cmoc_legacy_getpid(void);
 #define CMOC_SIG_DFL ((cmoc_sighandler_t)0)

@@ -11,6 +11,7 @@
  */
 
 #include <os9abi.h>
+#include <types.h>
 
 /**
  * @brief Last OS-9 or library error code observed by the runtime.
@@ -391,12 +392,14 @@ error_code _os_setuid(int uid);
 error_code _os_send(int pid, int sig);
 
 /**
- * @brief Wait for a child process to change state or exit.
+ * @brief Wait for a child process to terminate (Ultra C interface).
  *
- * @param status Receives the child status code when non-`NULL`.
- * @return Child identifier on success, or `-1` on failure.
+ * @param child_id Receives the child PID when non-NULL.
+ * @param status Receives the child exit status when non-NULL.
+ * @return 0 on success, otherwise an OS-9 error code. Does not change errno.
+ * Outputs are unchanged on failure. Use wait() for PID/-1/errno semantics.
  */
-int _os_wait(int *status);
+error_code _os_wait(process_id *child_id, status_code *status);
 
 /**
  * @brief Set the priority of a process or task.

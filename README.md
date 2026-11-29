@@ -270,3 +270,11 @@ that both `os9smoke` (identity and readln) and `floatsmoke` passed on NitrOS-9
 Level 2 for Pico-Thing under `usim09pt`, with `FPO9` supplied through
 `MC6809_FP_MODULE`. See [llvm/README.md](llvm/README.md) for ABI differences,
 runner settings, licensing, and UUCPbb integration.
+
+### Wait API compatibility
+
+`_os_wait(process_id *child_id, status_code *status)` follows the Microware
+Ultra C interface: return 0 or an OS-9 error code, with results through
+pointers and errno unchanged. This replaces the former one-argument binding;
+rebuild and update direct callers. Legacy `wait(int *status)` retains child
+PID/-1/errno semantics. See [process contract tests](unittest/process-tests.md).

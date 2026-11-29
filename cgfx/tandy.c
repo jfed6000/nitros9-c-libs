@@ -30,7 +30,7 @@ static int run_item(const char *name, int *status)
         return -1;
     }
 
-    while ((pid = _os_wait(status)) >= 0)
+    while ((pid = wait(status)) >= 0)
         return 0;
 
     return -1;

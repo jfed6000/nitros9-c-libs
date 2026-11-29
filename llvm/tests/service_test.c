@@ -41,12 +41,12 @@ int cmoc_os_modlink(const char *name, int lang, int type, void **p) {
     errno = E$MNF;
     return E$MNF;
   }
-  assert(type == 4 || (!strcmp(name, "init") && type == 12));
+  assert(type == 0x40 || (!strcmp(name, "init") && type == 0xc0));
   *p = module;
   return 0;
 }
 int cmoc_os_modload(const char *name, int lang, int type, void **p) {
-  assert(name && lang == 0 && type == 4);
+  assert(name && lang == 0 && type == 0x40);
   *p = module;
   return 0;
 }

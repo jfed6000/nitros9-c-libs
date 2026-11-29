@@ -16,9 +16,9 @@ int main(void)
 
     printf("forkhellotest: after fork err=%d pid=%d\n", err, pid);
 
-    waited_pid = _os_wait(&status);
+    err = _os_wait(&waited_pid, &status);
     printf("forkhellotest: after wait pid=%d status=%d\n", waited_pid, status);
-    if (waited_pid < 0)
+    if (err != 0 || waited_pid != pid || status != 0)
         return 1;
 
     printf("PASS\n");

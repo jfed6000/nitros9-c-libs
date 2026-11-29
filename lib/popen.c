@@ -127,7 +127,7 @@ FILE *popen(const char *command, const char *type)
 		int status;
 
 		close(pipefd);
-		while ((waited_pid = _os_wait(&status)) >= 0)
+		while ((waited_pid = wait(&status)) >= 0)
 		{
 			if (waited_pid == pid)
 				break;
@@ -159,7 +159,7 @@ int pclose(FILE *stream)
 	if (pid == 0)
 		return ERR;
 
-	while ((waited_pid = _os_wait(&status)) >= 0)
+	while ((waited_pid = wait(&status)) >= 0)
 	{
 		if (waited_pid == pid)
 			return status;

@@ -23,7 +23,11 @@ int cmoc_legacy_getpid(void) {
 }
 int cmoc_setuid(int uid) { return legacy(cmoc_os_setuid(uid)); }
 
-int cmoc_wait(int *s) { return cmoc_os_wait(s); }
+int cmoc_wait(int *s) {
+  int pid;
+  int err = cmoc_os_wait(&pid, s);
+  return err ? legacy(err) : pid;
+}
 int setpr(int p, int v) { return legacy(cmoc_os_setpr(p, v)); }
 int cmoc_kill(int p, int s) { return legacy(cmoc_os_send(p, s)); }
 

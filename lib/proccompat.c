@@ -11,7 +11,12 @@ int sleep(int seconds)
 
 int wait(int *status)
 {
-    return _os_wait(status);
+    int pid;
+    int err = _os_wait(&pid, status);
+    if (err == 0)
+        return pid;
+    errno = err;
+    return -1;
 }
 
 int setpr(int pid, int priority)
