@@ -14,7 +14,6 @@ int n9_icpt(void *entry, void *data) {
   assert(entry == (void *)__cmoc_signal_receiver && data == __cmoc_data_base());
   installs++;
   if (fail) {
-    errno = E$BPAddr;
     return E$BPAddr;
   }
   return 0;

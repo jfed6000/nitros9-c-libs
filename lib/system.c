@@ -47,6 +47,7 @@ int system(const char *command)
     char *parameter;
     int param_size;
     int pid;
+    int fork_error;
     int waited_pid;
     int status;
 
@@ -63,7 +64,8 @@ int system(const char *command)
         return -1;
     }
 
-    if (_os_fork(module, param_size, parameter, Objct, Prgrm, 0, &pid) != 0) {
+    if ((fork_error = _os_fork(module, param_size, parameter, Objct, Prgrm, 0, &pid)) != 0) {
+        errno = fork_error;
         free(module);
         if (parameter != 0)
             free(parameter);

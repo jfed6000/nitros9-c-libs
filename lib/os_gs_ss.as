@@ -36,7 +36,7 @@ stk_os_gs_pos_value equ       4         ; destination long pointer
 GSLong_01
 stk_gslong_ret      equ       0         ; caller return address for shared long GetStat wrappers
 stk_gslong_path     equ       2         ; path descriptor argument
-stk_gslong_path_byte equ       3         ; low byte passed to OS-9 in A
+stk_gslong_path_byte equ       stk_os_gs_size_path+1         ; low byte passed to OS-9 in A
 stk_gslong_value    equ       4         ; destination long pointer
                     pshs      y,u       ; preserve Y,U across the system call
                     lda       stk_gslong_path_byte+4,s ; pass path descriptor in A
@@ -122,7 +122,7 @@ stk_os_gs_fd_count  equ       6         ; count pointer for descriptor bytes
                     ldb       #SS_FD    ; request file descriptor sector block
                     lda       stk_os_gs_fd_path_byte+2,s ; pass path descriptor in A
                     ldx       stk_os_gs_fd_buffer+2,s ; load descriptor buffer pointer
-                    ldy       stk_os_gs_fd_count+2,s ; load byte-count pointer
+                    ldy       [stk_os_gs_fd_count+2,s] ; load requested byte count
                     os9       I_GetStt  ; read descriptor bytes into caller buffer
                     puls      y         ; restore preserved register
                     lbra      _osret    ; return error_code status
@@ -146,7 +146,7 @@ GSScSiz_01          puls      y         ; restore preserved register
 GSBuf_01
 stk_gsbuf_ret       equ       0         ; caller return address for shared buffer GetStat wrappers
 stk_gsbuf_path      equ       2         ; path descriptor argument
-stk_gsbuf_path_byte equ       3         ; low byte passed to OS-9 in A
+stk_gsbuf_path_byte equ       stk_os_gs_popt_path+1         ; low byte passed to OS-9 in A
 stk_gsbuf_buffer    equ       4         ; destination buffer pointer
                     ldx       stk_gsbuf_buffer,s ; load destination buffer pointer
                     lda       stk_gsbuf_path_byte,s ; pass path descriptor in A
@@ -182,7 +182,7 @@ stk_os_ss_ticks_block equ       4         ; source tick parameter block
 SSBuf_01
 stk_ssbuf_ret       equ       0         ; caller return address for shared buffer SetStat wrappers
 stk_ssbuf_path      equ       2         ; path descriptor argument
-stk_ssbuf_path_byte equ       3         ; low byte passed to OS-9 in A
+stk_ssbuf_path_byte equ       stk_os_ss_popt_path+1         ; low byte passed to OS-9 in A
 stk_ssbuf_value     equ       4         ; source pointer or integer value
                     ldx       stk_ssbuf_value,s ; load source pointer/value argument
                     lda       stk_ssbuf_path_byte,s ; pass path descriptor in A
@@ -202,7 +202,7 @@ stk_os_ss_relea_path equ       2         ; path descriptor argument
 SSBare_01
 stk_ssbare_ret      equ       0         ; caller return address for bare SetStat wrappers
 stk_ssbare_path     equ       2         ; path descriptor argument
-stk_ssbare_path_byte equ       3         ; low byte passed to OS-9 in A
+stk_ssbare_path_byte equ       stk_os_ss_reset_path+1         ; low byte passed to OS-9 in A
                     lda       stk_ssbare_path_byte,s ; pass path descriptor in A
                     os9       I_SetStt  ; issue selected no-argument SetStat call
                     lbra      _osret    ; return error_code status

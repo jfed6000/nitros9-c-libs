@@ -11,8 +11,8 @@ static int legacy(int e) {
   return 0;
 }
 int cmoc_open(const char *n, int m) {
-  int p;
-  return cmoc_os_open(n, m, &p) ? -1 : p;
+  int p, e = cmoc_os_open(n, m, &p);
+  return e ? legacy(e) : p;
 }
 int cmoc_access(const char *n, int m) {
   int p = cmoc_open(n, m ? m : 1);
@@ -32,7 +32,7 @@ int create(const char *n, int m, int a) {
     if (!e)
       e = cmoc_os_create(n, m, &p, a);
   }
-  return e ? -1 : p;
+  return e ? legacy(e) : p;
 }
 int ocreat(const char *n, int m, int a) { return create(n, m, a); }
 int cmoc_creat(const char *n, int m) {
@@ -47,13 +47,13 @@ int cmoc_creat(const char *n, int m) {
       errno = e;
     }
   }
-  return e ? -1 : p;
+  return e ? legacy(e) : p;
 }
 int writeln(int p, const char *b, int n) {
   char *copy;
   int i, result, saved;
   if (n <= 0)
-    return cmoc_os_writeln(p, b, &n) ? -1 : n;
+    return legacy(cmoc_os_writeln(p, b, &n)) ? -1 : n;
   if (!b) {
     errno = E$BPAddr;
     return -1;
@@ -65,7 +65,7 @@ int writeln(int p, const char *b, int n) {
   for (i = 0; i < n; i++)
     if (copy[i] == '\n')
       copy[i] = '\r';
-  result = cmoc_os_writeln(p, copy, &n) ? -1 : n;
+  result = legacy(cmoc_os_writeln(p, copy, &n)) ? -1 : n;
   saved = errno;
   free(copy);
   errno = saved;
@@ -75,11 +75,11 @@ static int descriptor(const char *n, int attr, unsigned owner,
                       int change_owner) {
   unsigned char b[256];
   int p, e, saved;
-  p = cmoc_open(n, 2);
-  if (p < 0)
-    p = cmoc_open(n, 130);
-  if (p < 0)
-    return errno;
+  e = cmoc_os_open(n, 2, &p);
+  if (e)
+    e = cmoc_os_open(n, 130, &p);
+  if (e)
+    return e;
   e = cmoc_os_getstat(SS_FD, p, b, (void *)(uintptr_t)256);
   if (!e) {
     if (change_owner) {
@@ -102,7 +102,7 @@ int cmoc_chown(const char *n, int uid) {
 }
 int devtyp(int p) {
   unsigned char b[32];
-  return cmoc_os_gs_popt(p, b) ? -1 : b[0];
+  return legacy(cmoc_os_gs_popt(p, b)) ? -1 : b[0];
 }
 CMOC_DIR *cmoc_opendir(const char *n) {
   CMOC_DIR *d = malloc(sizeof *d);
@@ -120,7 +120,7 @@ struct direct *cmoc_readdir(CMOC_DIR *d) {
   unsigned char *b = d->dd_buf;
   for (;;) {
     n = 32;
-    if (cmoc_os_read(d->dd_fd, b, &n) || !n)
+    if (legacy(cmoc_os_read(d->dd_fd, b, &n)) || !n)
       return 0;
     if (n != 32) {
       errno = E$Read;
@@ -143,14 +143,14 @@ struct direct *cmoc_readdir(CMOC_DIR *d) {
 }
 void cmoc_closedir(CMOC_DIR *d) {
   if (d) {
-    cmoc_os_close(d->dd_fd);
+    legacy(cmoc_os_close(d->dd_fd));
     free(d);
   }
 }
-void cmoc_seekdir(CMOC_DIR *d, long pos) { cmoc_os_seek(d->dd_fd, pos); }
+void cmoc_seekdir(CMOC_DIR *d, long pos) { legacy(cmoc_os_seek(d->dd_fd, pos)); }
 long cmoc_telldir(CMOC_DIR *d) {
   long pos;
-  return cmoc_os_gs_pos(d->dd_fd, &pos) ? -1 : pos;
+  return legacy(cmoc_os_gs_pos(d->dd_fd, &pos)) ? -1 : pos;
 }
 char *_prgname(void) {
   extern char __os9_progname[];
@@ -166,7 +166,7 @@ int _errmsg(int status, const char *fmt, ...) {
 }
 int dup(int p) {
   int copy;
-  return n9_dup(p, &copy) ? -1 : copy;
+  return legacy(n9_dup(p, &copy)) ? -1 : copy;
 }
 int getw(FILE *f) {
   int hi = getc(f), lo;

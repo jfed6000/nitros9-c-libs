@@ -20,12 +20,13 @@ int main()
     CHECK(_os_syscall(F$ID, &regs) == 0 && regs.a > 0);
     regs.a = 255;
     error_byte = E$BPNum;
+    errno = 77;
     status = _os_syscall(I$Close, &regs);
-    if (status != E$BPNum || regs.b != error_byte || errno != E$BPNum) {
-        printf("syscall error result=%d B=%d expected=%d errno=%d tests=%d/%d/%d\r", status, regs.b, error_byte, errno, status == E$BPNum, regs.b == error_byte, errno == E$BPNum);
+    if (status != E$BPNum || regs.b != error_byte || errno != 77) {
+        printf("syscall error result=%d B=%d expected=%d errno=%d tests=%d/%d/%d\r", status, regs.b, error_byte, errno, status == E$BPNum, regs.b == error_byte, errno == 77);
         fflush(stdout);
     }
-    CHECK(status == E$BPNum && regs.b == error_byte && errno == E$BPNum);
+    CHECK(status == E$BPNum && regs.b == error_byte && errno == 77);
     CHECK(n9_id(&pid, &uid) == 0 && pid > 0);
     if (uid == 0) {
         CHECK(_os_asetuid(uid) == 0);
@@ -75,11 +76,12 @@ int main()
     CHECK(_os_modunlink(module) == 0);
     PHASE("sleep");
     image.name = "NOSUCHMODULE";
+    errno = 77;
     status = n9_load(&image);
     CHECK(status != 0);
     module = (void *)0x1234;
-    CHECK(_os_modload("NOSUCHMODULE", Objct, Prgrm, &module) == status && errno == status && module == (void *)0x1234);
-    CHECK(_os_modlink("NOSUCHMODULE", Objct, Prgrm, &module) == E$MNF && errno == E$MNF && module == (void *)0x1234);
+    CHECK(_os_modload("NOSUCHMODULE", Objct, Prgrm, &module) == status && errno == 77 && module == (void *)0x1234);
+    CHECK(_os_modlink("NOSUCHMODULE", Objct, Prgrm, &module) == E$MNF && errno == 77 && module == (void *)0x1234);
     CHECK(n9_sleep(1) == 0);
     CHECK(_os_modlink("Shell", Objct, Prgrm, &module) == 0);
     CHECK(_os_modunlink(module) == 0);

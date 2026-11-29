@@ -85,6 +85,10 @@ run_one() {
 		   ! grep -Fq 'forktest [PASS] process contracts complete' "$RESULTS/$test.out"; then
 		    status="FAIL[incomplete]"
 		fi
+        if [ "$test" = oscontracttest ] &&
+           ! grep -Eq '^oscontracttest \[PASS\] [0-9]+ direct errno checks complete' "$RESULTS/$test.out"; then
+            status="FAIL[incomplete]"
+        fi
 	fi
 	echo "$status" >"$RESULTS/$test.status"
 	rm -rf "$(dirname "$disk")"

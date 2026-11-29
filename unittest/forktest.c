@@ -132,7 +132,7 @@ int main(int argc, char **argv)
     errno = 0;
     err = _os_fork("zzmissingchild", 1, params, Objct, Prgrm, 0, &pid);
     check("missing executable", err, E_PNNF);
-    check("fork error errno", errno, E_PNNF);
+    check("fork preserves errno", errno, 0);
     check("fork error preserves PID", pid, 0x5a5a);
     no_children();
 

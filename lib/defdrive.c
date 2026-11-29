@@ -9,9 +9,12 @@ char *getdrive(void)
 	char *dst;
 	char c;
 	mod_config *config;
+    int err;
 
-	if (_os_modlink("init", 0, Systm, (void **) &config) != 0)
-		return 0;
+	if ((err = _os_modlink("init", 0, Systm, (void **) &config)) != 0) {
+        errno = err;
+        return 0;
+    }
 
 	src = ((char *) config) + config->m_sysdrive;
 	dst = default_drive;

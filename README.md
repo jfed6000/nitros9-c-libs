@@ -278,3 +278,10 @@ Ultra C interface: return 0 or an OS-9 error code, with results through
 pointers and errno unchanged. This replaces the former one-argument binding;
 rebuild and update direct callers. Legacy `wait(int *status)` retains child
 PID/-1/errno semantics. See [process contract tests](unittest/process-tests.md).
+
+### Direct OS-call errors
+
+All direct `_os_*`, `_os9_sleep`, and `n9_*` error-code calls leave `errno`
+unchanged. Use their returned OS-9 code; legacy/Unix wrappers perform errno
+translation. The 6809 keeps its native widths and service parameters.
+See [the error contract and platform differences](os9/ERROR-CONTRACT.md).

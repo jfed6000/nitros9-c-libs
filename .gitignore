@@ -155,3 +155,5 @@ c3/native-check/
 
 # Shared native OS-call artifacts
 os9/out/
+
+/unittest/oscontracttest

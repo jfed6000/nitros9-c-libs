@@ -17,7 +17,7 @@ The parent checks:
 - Legacy `wait()` PID/status results and -1/errno failure conversion.
 - No remaining children after reaping, including repeated waits: return `E_NOCHLD`,
   unchanged errno, and no modification of either output sentinel.
-- A missing executable: `E_PNNF`, matching errno, preserved PID sentinel,
+- A missing executable: `E_PNNF`, unchanged errno, preserved PID sentinel,
   and no child left behind by the failed fork.
 
 The existing module link/unlink checks remain. The test reserves 2 KiB for

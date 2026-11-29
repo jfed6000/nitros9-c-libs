@@ -12,7 +12,7 @@
 
 #ifndef __MC6809_OS9_H__
 #define __MC6809_OS9_H__
-#define NITROS9_OS_CALLS_ABI 1
+#define NITROS9_OS_CALLS_ABI 2 /* Direct errors never modify errno. */
 
 #ifdef __cplusplus
 extern "C" {

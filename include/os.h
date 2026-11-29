@@ -8,6 +8,11 @@
 /**
  * @file os.h
  * @brief Modern OS-9 and NitrOS-9 C API types and callable wrapper declarations.
+ *
+ * All direct _os_* and _os9_* bindings return 0 or an OS-9 error code and
+ * leave errno unchanged. Legacy/Unix interfaces translate errors to errno.
+ * Argument widths, CPU register blocks, and device packets follow the 6809
+ * kernel; they are not the 68K binary ABI.
  */
 
 #include <os9abi.h>

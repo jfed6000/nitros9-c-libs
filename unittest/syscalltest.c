@@ -103,8 +103,8 @@ static void test_time_syscall(void)
 {
 	registers_6809 regs;
 	error_code result;
-	struct _os_time via_wrapper;
-	struct _os_time via_syscall;
+	struct os_time via_wrapper;
+	struct os_time via_syscall;
 	error_code wrapper_result;
 
 	memset(&regs, 0, sizeof(regs));

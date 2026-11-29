@@ -47,6 +47,9 @@ python3 os9/tests/check.py --help
 `check.py` builds the same probe with all three compilers and runs it on a
 NitrOS-9 kernel under USIM. It requires ToolShed `os9`, lwasm, CMOC, built C3,
 an installed OS-9 LLVM/picolibc sysroot, and a Pico-Thing boot disk/firmware.
-It checks success and error results, errno, raw create semantics, zero/EOF
+It checks success and error results, errno preservation, raw create semantics, zero/EOF
 I/O, 32-bit positions, module operations, process identity/memory, fork,
 wait and chain. A positive output marker is required for each compiler.
+
+Direct entries never set errno. Legacy and POSIX adapters translate the returned
+code. See [error contract and target adaptations](ERROR-CONTRACT.md).

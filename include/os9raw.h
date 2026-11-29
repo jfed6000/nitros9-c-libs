@@ -2,7 +2,8 @@
 #define NITROS9_OS9RAW_H
 /* Raw kernel contracts shared by compiler runtimes. n9_create preserves the
  * LLVM header argument order; _os_create has the Kreider/CMOC order. Both
- * report an existing file without reopening or truncating it. */
+ * report an existing file without reopening or truncating it. All n9_*
+ * error-code entries leave errno unchanged; their callers own translation. */
 struct n9_xu { unsigned char path, fn; unsigned long pos; };
 struct __os9_module { const char *name; unsigned char type; void *header, *entry; };
 int n9_create(const char *name, int mode, int attrs, int *path);
