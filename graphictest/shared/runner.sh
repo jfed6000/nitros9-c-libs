@@ -61,19 +61,6 @@ fi
 os9 copy -l -r "$RESULTS_DIR/startup" "$disk,startup" >/dev/null 2>&1
 os9 attr -q -ne -npe "$disk,startup" >/dev/null 2>&1
 
-# The raw 720 KiB recipe image is ambiguous to MAME's JVC reader: without
-# geometry it infers 160 single-sided tracks and cannot persist guest writes.
-# Add the explicit 18-sector, two-sided, 256-byte-sector JVC header only to
-# this known raw size. Already headered images are left unchanged.
-python3 - "$disk" <<'PY_JVC'
-from pathlib import Path
-import sys
-path = Path(sys.argv[1])
-data = path.read_bytes()
-if len(data) == 80 * 2 * 18 * 256:
-    path.write_bytes(bytes((18, 2, 1)) + data)
-PY_JVC
-
 # Run MAME with the scenario script as autoboot_script. -snapshot_directory
 # directs MAME-side screen:snapshot() output to a dir we own. The scenario
 # writes a manifest of (index, name, opts) into RESULTS_DIR/manifest.tsv that
