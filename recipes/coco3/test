@@ -1,3 +1,5 @@
+echo pipetest
+pipetest >>>-pipetest.out
 echo oscontracttest
 oscontracttest >>>-oscontracttest.out
 echo aborttest

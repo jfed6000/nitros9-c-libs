@@ -157,3 +157,5 @@ c3/native-check/
 os9/out/
 
 /unittest/oscontracttest
+
+/unittest/pipetest

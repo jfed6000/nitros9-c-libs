@@ -67,3 +67,6 @@ Physical hardware and other OS-9 levels have not been tested locally.
 An identical standalone wait-contract probe also passed under MAME with
 CMOC, C3 and LLVM. It checked direct success/error results, PID/status
 writeback, unchanged errno, exit byte 200, and legacy wait conversion.
+
+See [pipe and inherited-path contracts](pipe-tests.md) for blocking I/O, EOF,
+path-image ownership, and shared file-position coverage.
