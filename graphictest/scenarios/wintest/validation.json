@@ -55,7 +55,7 @@
     },
     "stale_exit_marker_rejected": {
       "passed": true,
-      "checker_exit_code": 216
+      "checker_exit_code": 1
     }
   },
   "references": {

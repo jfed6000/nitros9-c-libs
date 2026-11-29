@@ -3,9 +3,14 @@
 set -eu
 : "${GXTEST_RESULTS:?}"
 : "${GXTEST_RUN_TOKEN:?}"
-rm -f "$GXTEST_RESULTS/exit-marker"
-os9 copy -r "$GXTEST_RESULTS/disk.dsk,w$GXTEST_RUN_TOKEN" "$GXTEST_RESULTS/exit-marker" >/dev/null
-test -s "$GXTEST_RESULTS/exit-marker"
+# Creation of the unique file proves the shell accepted redirection. Some
+# utility versions produce no redirected output, so a zero-length file is valid.
+os9 dir "$GXTEST_RESULTS/disk.dsk," > "$GXTEST_RESULTS/exit-directory"
+python3 - "$GXTEST_RESULTS/exit-directory" "w$GXTEST_RUN_TOKEN" <<'PY_MARKER'
+from pathlib import Path
+import sys
+assert sys.argv[2] in Path(sys.argv[1]).read_text().split(), 'unique shell marker missing'
+PY_MARKER
 echo '[wintest] SPACE returned to the shell (unique marker verified)'
 python3 - "$GXTEST_RESULTS/actual" <<'PY_CHECK'
 from pathlib import Path
