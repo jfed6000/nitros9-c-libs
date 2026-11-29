@@ -53,3 +53,48 @@ wait and chain. A positive output marker is required for each compiler.
 
 Direct entries never set errno. Legacy and POSIX adapters translate the returned
 code. See [error contract and target adaptations](ERROR-CONTRACT.md).
+
+## Compiler runtime contracts in CI
+
+The `C runtime contracts` workflow builds and boots the same canonical
+`unittest/oscontracttest.c`, `forktest.c`, `pipetest.c`, and `filetest.c` with
+C3 and LLVM. CMOC runs them as part of the normal 55-test job. These are
+library integration tests: argument/result ABI, direct errno preservation,
+legacy error translation, and wrappers over real kernel services. They do
+not replace kernel-owned tests in NitrOS-9.
+
+Each compiler installs its modules into a private copy of the same small
+CoCo 3 Level 2 image and uses `recipes/coco3/citest.sh`. Each suite must reach
+its completion marker without a `[FAIL]`; missing modules, empty output,
+assertions, and timeouts fail the job. There is no quarantine in this matrix.
+Artifacts retain compile logs, source hashes, module sizes, statuses, output,
+and the test disk, including when execution fails.
+
+C3 builds from the pinned nitros9-languages commit already used by native-C3
+CI. Its source/header syntax selection is the existing `c_view` step, not a
+separate copy of the tests. Process tests call `exit(status)` explicitly;
+this does not certify C3 startup's handling of a return value from main.
+
+LLVM uses the checksum-pinned 1.1.0-rc3 Linux x86_64 bundle. Its compiler,
+compiler builtins, libc, and headers stay at that release. Before compiling
+contracts, `os9/ci/llvm_runtime.py` rebuilds startup and the POSIX adapters
+from the commits pinned in the workflow (upstream llvm-mc6809 PR #8 and
+picolibc PR #3), and rebuilds native OS calls from **this checkout**. All 25
+OS-9 adapter members are replaced; the release's fallback archive members
+are retained. Only the default 6809 integer configuration is used. This tests
+our current direct-call contract against the compatible upstream adapters,
+not against the older error convention in the unmodified release bundle.
+The bundle is private to the job; no shared compiler installation is changed.
+
+To run locally with an already compatible LLVM toolchain/sysroot:
+
+```sh
+python3 os9/tests/contracts.py --compiler llvm --llvm-bin /path/to/bin \
+  --sysroot /path/to/os9/sysroot --disk /path/to/level2.dsk \
+  --rompath /path/to/roms --out /tmp/contracts-llvm
+python3 os9/tests/contracts.py --compiler c3 --c3 /path/to/nitros9-languages/c3 \
+  --disk /path/to/level2.dsk --rompath /path/to/roms --out /tmp/contracts-c3
+```
+
+A base disk must include shell, utilpak1 (including mdir), PipeMan, and RBF.
+The workflow builds it with the normal recipe and no demo programs.

@@ -1,0 +1,76 @@
+name: C runtime contracts
+on:
+  pull_request:
+  push:
+    branches: [master]
+jobs:
+  contracts:
+    name: contracts-${{ matrix.compiler }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: jamieleecho/coco-dev:0.83
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [c3, llvm]
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: nitros9project/nitros9
+          ref: cba089576bc761d8089755ecc23048fa5e67777b
+          path: nitros9
+      - uses: actions/checkout@v6.0.2
+        if: matrix.compiler == 'c3'
+        with:
+          repository: nitros9project/nitros9-languages
+          ref: e948cc867d24c1eff127d57120fcad2ea3849417
+          path: .c3-toolchain
+      - name: Build C3 host tools
+        if: matrix.compiler == 'c3'
+        run: make -C .c3-toolchain/c3/build/unix CPPFLAGS=-D_DEFAULT_SOURCE
+      # These two pinned commits carry the ABI-2 error-return adapters.
+      # They are upstream PRs llvm-mc6809#8 and picolibc#3 until merged.
+      - uses: actions/checkout@v6.0.2
+        if: matrix.compiler == 'llvm'
+        with:
+          repository: markrvmurray/llvm-mc6809
+          ref: a1dd4bf09908ac011ceca64484a13ba9e8007fd5
+          path: .llvm-runtime
+          sparse-checkout: compiler-rt/lib/builtins/mc6809-os9
+      - uses: actions/checkout@v6.0.2
+        if: matrix.compiler == 'llvm'
+        with:
+          repository: markrvmurray/picolibc
+          ref: 098ef59ed6e9b41e3cac96d8dcdafb1e8d3e0878
+          path: .picolibc-runtime
+          sparse-checkout: libos/os9
+      - name: Install pinned LLVM compiler and rebuild OS-9 adapters
+        if: matrix.compiler == 'llvm'
+        run: |
+          curl -fL --retry 3 -o toolchain.tar.xz https://github.com/markrvmurray/llvm-mc6809/releases/download/RELEASE_1.1.0_rc3/mc6809-toolchain-1.1.0-rc3-linux-x86_64.tar.xz
+          echo '8d27b2e4a7a3de6900702e26ea6ee3235affcdca6cae0783caab1c33984ce7dc  toolchain.tar.xz' | sha256sum -c -
+          mkdir .llvm-toolchain
+          tar -xf toolchain.tar.xz --strip-components=1 -C .llvm-toolchain
+          python3 os9/ci/llvm_runtime.py --toolchain .llvm-toolchain --llvm-source .llvm-runtime --picolibc-source .picolibc-runtime --out os9/out/llvm-runtime
+      - name: Build shared NitrOS-9 fixture and fetch ROMs
+        env:
+          NITROS9DIR: ${{ github.workspace }}/nitros9
+        run: |
+          make -C recipes/coco3 DSKIMAGE=contracts.dsk CMOC_OS9_TESTS= CMOC_OS9_GRAPHICS_TESTS= CMOC_OS9_UTILITIES= CMOC_OS9_PACKAGES=
+          mkdir -p roms
+          curl -fL --retry 3 -o roms/coco3.zip https://archive.org/download/batov39/coco3.zip
+      - name: Run canonical C contracts under NitrOS-9
+        run: |
+          python3 os9/tests/contracts.py --compiler ${{ matrix.compiler }} --c3 .c3-toolchain/c3 --llvm-bin .llvm-toolchain/bin --sysroot .llvm-toolchain/lib/clang-runtimes/mc6809-unknown-os9 --disk recipes/coco3/contracts.dsk --rompath roms --out os9/out/contracts-${{ matrix.compiler }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: contracts-${{ matrix.compiler }}
+          path: |
+            os9/out/contracts-${{ matrix.compiler }}/**/*.log
+            os9/out/contracts-${{ matrix.compiler }}/**/*.json
+            os9/out/contracts-${{ matrix.compiler }}/results/
+            os9/out/contracts-${{ matrix.compiler }}/contracts.dsk
+            os9/out/llvm-runtime/runtime.json

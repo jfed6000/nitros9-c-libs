@@ -75,8 +75,8 @@ any `[FAIL]` assertion. A silent successful replacement is rejected as
 `creat` for the duplicate raw-create call: return/output, preserved-size, and
 preserved-content assertions fail. These variants are not production modes.
 
-CI builds and runs this test with CMOC. C3 and LLVM runs are local validation;
-they are not a new runtime CI matrix. Physical hardware, other OS levels,
+CI runs this test with CMOC in the full suite and with C3 and LLVM in the
+[C runtime contract matrix](../os9/README.md#compiler-runtime-contracts-in-ci). Physical hardware, other OS levels,
 public permissions across different user IDs, nonempty-directory removal,
 execution-directory changes, sharing/locking, disk-full behavior, and rename
 are outside this suite. The library currently exposes no rename API, so this

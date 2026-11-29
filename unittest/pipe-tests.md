@@ -82,12 +82,9 @@ with CMOC 0.1.101, native C3, and LLVM, using explicit child exit calls.
 The EOF-bypass control reports `FAIL[1]`; a silent successful replacement
 reports `FAIL[incomplete]`. No tests are quarantined.
 
-CI currently builds and runs pipetest with CMOC only. The C3 and LLVM
-results above are local runs, not CI coverage. A separate follow-up should
-stage each compiler's module into the same Level 2 disk and run this suite
-with the same completion and failure gates; C3's current CI job checks its
-library and ABI probes, and LLVM needs reproducible toolchain provisioning
-before that runtime matrix can be added.
+CI runs pipetest with CMOC in the full suite and with C3 and LLVM in the
+[C runtime contract matrix](../os9/README.md#compiler-runtime-contracts-in-ci).
+All configurations use the same source and completion/failure gates.
 
 Parent checks flush stdout immediately. Payload diagnostics flush stdout
 before writing to stderr and flush stderr afterward. Children retain stderr

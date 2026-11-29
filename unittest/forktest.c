@@ -5,7 +5,6 @@
 #include <os.h>
 #include <errno.h>
 #include <unistd.h>
-#include <process.h>
 
 static int failed;
 
@@ -19,30 +18,30 @@ void test_modlink_modunlink()
     error_code result = _os_modlink(module, lang, type, &modaddr);
 	if (result == 0)
 	{
-	    printf("%s [PASS] _os_modlink(\"%s\", %d, %d, [%X]) = %d\n", __func__, module, lang, type, modaddr, result);
+	    printf("%s [PASS] _os_modlink(\"%s\", %d, %d, [%X]) = %d\n", "forktest", module, lang, type, modaddr, result);
         result = _os_modunlink(modaddr);
         if (result == 0)
         {
-            printf("%s [PASS] _os_modunlink($%X) = %d\n", __func__, modaddr, result);
+            printf("%s [PASS] _os_modunlink($%X) = %d\n", "forktest", modaddr, result);
         }
         else
         {
-            printf("%s [FAIL] _os_modunlink($%X) = %d\n", __func__, modaddr, result);
+            printf("%s [FAIL] _os_modunlink($%X) = %d\n", "forktest", modaddr, result);
             failed = 1;
         }
     }
     else
     {
-	    printf("%s [FAIL] _os_modlink(\"%s\", %d, %d, [%X]) = %d\n", __func__, module, lang, type, modaddr, result);
+	    printf("%s [FAIL] _os_modlink(\"%s\", %d, %d, [%X]) = %d\n", "forktest", module, lang, type, modaddr, result);
         failed = 1;
     }
 
     modaddr = (void *) 0x1234;
     result = _os_modlink("no_such_module", lang, type, &modaddr);
     if (result != 0 && modaddr == (void *) 0x1234)
-        printf("%s [PASS] _os_modlink(nonexistent) = %d\n", __func__, result);
+        printf("%s [PASS] _os_modlink(nonexistent) = %d\n", "forktest", result);
     else {
-        printf("%s [FAIL] _os_modlink(nonexistent) = %d addr=$%X\n", __func__, result, modaddr);
+        printf("%s [FAIL] _os_modlink(nonexistent) = %d addr=$%X\n", "forktest", result, modaddr);
         failed = 1;
     }
 }
@@ -63,7 +62,7 @@ static void no_children(void)
     process_id child_id = 0x6b6b;
     errno = 0x1234;
     result = _os_wait(&child_id, &status);
-    check("wait without children", result, E_NOCHLD);
+    check("wait without children", result, E$NoChld);
     check("direct wait preserves errno", errno, 0x1234);
     check("wait error preserves PID", child_id, 0x6b6b);
     check("wait error preserves status", status, 0x5a5a);
@@ -123,7 +122,7 @@ int main(int argc, char **argv)
     int err;
 
     if (argc > 1)
-        return child(argc, argv);
+        exit(child(argc, argv));
     test_modlink_modunlink();
     check("parent identity", _os_getpid(&parent), 0);
     no_children();
@@ -131,7 +130,7 @@ int main(int argc, char **argv)
     pid = 0x5a5a;
     errno = 0;
     err = _os_fork("zzmissingchild", 1, params, Objct, Prgrm, 0, &pid);
-    check("missing executable", err, E_PNNF);
+    check("missing executable", err, E$PNNF);
     check("fork preserves errno", errno, 0);
     check("fork error preserves PID", pid, 0x5a5a);
     no_children();
@@ -171,7 +170,7 @@ int main(int argc, char **argv)
     status = 0x5a5a;
     errno = 0;
     check("legacy wait error", wait(&status), -1);
-    check("legacy wait sets errno", errno, E_NOCHLD);
+    check("legacy wait sets errno", errno, E$NoChld);
     check("legacy wait preserves failed status", status, 0x5a5a);
 
     /* Completion order is deliberately unspecified. Match each status to
@@ -191,5 +190,6 @@ int main(int argc, char **argv)
     }
     no_children();
     if (!failed) printf("forktest [PASS] process contracts complete\n");
+    exit(failed);
     return failed;
 }
