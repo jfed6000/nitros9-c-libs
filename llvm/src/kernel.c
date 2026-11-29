@@ -14,12 +14,12 @@ int setstat(int c, int p, void *a, void *b, void *d) {
 }
 
 int cmoc_legacy_getuid(void) {
-  int v;
-  return cmoc_os_getuid(&v) ? -1 : v;
+  int v, e = cmoc_os_getuid(&v);
+  return e ? legacy(e) : v;
 }
 int cmoc_legacy_getpid(void) {
-  int v;
-  return cmoc_os_getpid(&v) ? -1 : v;
+  int v, e = cmoc_os_getpid(&v);
+  return e ? legacy(e) : v;
 }
 int cmoc_setuid(int uid) { return legacy(cmoc_os_setuid(uid)); }
 
@@ -32,8 +32,8 @@ int setpr(int p, int v) { return legacy(cmoc_os_setpr(p, v)); }
 int cmoc_kill(int p, int s) { return legacy(cmoc_os_send(p, s)); }
 
 int os9fork(const char *n, int l, void *a, int lang, int type, int pages) {
-  int p;
-  return cmoc_os_fork(n, l, a, lang, type, pages, &p) ? -1 : p;
+  int p, e = cmoc_os_fork(n, l, a, lang, type, pages, &p);
+  return e ? legacy(e) : p;
 }
 int chain(const char *n, int l, void *a, int lang, int type, int pages) {
   return legacy(cmoc_os_chain(n, l, a, lang, type, pages));
@@ -41,7 +41,8 @@ int chain(const char *n, int l, void *a, int lang, int type, int pages) {
 
 clock_t tsleep(clock_t t) {
   int n = (uint16_t)t;
-  return cmoc_os9_sleep(&n) ? (clock_t)-1 : (unsigned)n;
+  int e = cmoc_os9_sleep(&n);
+  return e ? legacy(e) : (unsigned)n;
 }
 int cmoc_sleep(int seconds) {
   unsigned t = (unsigned)seconds * 60;
@@ -57,19 +58,21 @@ int prerr(int p, int e) {
 }
 long _gs_size(int p) {
   long v;
-  return cmoc_os_getstat(SS_Size, p, &v, 0) ? -1 : v;
+  int e = cmoc_os_getstat(SS_Size, p, &v, 0);
+  return e ? legacy(e) : v;
 }
 long _gs_pos(int p) {
   long v;
-  return cmoc_os_getstat(SS_Pos, p, &v, 0) ? -1 : v;
+  int e = cmoc_os_getstat(SS_Pos, p, &v, 0);
+  return e ? legacy(e) : v;
 }
 int _gs_rdy(int p) {
-  int v;
-  return cmoc_os_gs_ready(p, &v) ? -1 : v;
+  int v, e = cmoc_os_gs_ready(p, &v);
+  return e ? legacy(e) : v;
 }
 int _gs_eof(int p) {
-  int v;
-  return cmoc_os_gs_eof(p, &v) ? -1 : v;
+  int v, e = cmoc_os_gs_eof(p, &v);
+  return e ? legacy(e) : v;
 }
 int _gs_opt(int p, void *v) { return cmoc_os_getstat(SS_Opt, p, v, 0); }
 int _gs_devn(int p, char *v) { return cmoc_os_getstat(SS_DevNm, p, v, 0); }

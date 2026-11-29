@@ -5,8 +5,11 @@ int getuid(void)
 {
     int uid;
 
-    if (_os_getuid(&uid) != 0)
+    int err = _os_getuid(&uid);
+    if (err != 0) {
+        errno = err;
         return -1;
+    }
     return uid;
 }
 

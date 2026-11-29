@@ -21,8 +21,7 @@ static int install(void) {
 }
 int intercept(cmoc_sighandler_t handler) {
   int e = install();
-  if (e)
-    return -1;
+  if (e) { errno = e; return -1; }
   interceptor = handler;
   memset(traps, 0, sizeof traps);
   return 0;
@@ -46,8 +45,9 @@ cmoc_sighandler_t cmoc_signal(int n, cmoc_sighandler_t h) {
     errno = E$MemFul;
     return CMOC_SIG_ERR;
   }
-  if (install())
-    return CMOC_SIG_ERR;
+  { int e = install();
+    if (e) { errno = e; return CMOC_SIG_ERR; }
+  }
   old = traps[i].handler;
   interceptor = 0;
   traps[i].number = h ? n : 0;

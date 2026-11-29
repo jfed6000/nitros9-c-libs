@@ -20,8 +20,10 @@ int datlink(const char *name, char **data, int *space) {
   e = cmoc_os_modlink(name, 0, 0x40, &header);
   if (e == E$MNF)
     e = cmoc_os_modload(name, 0, 0x40, &header);
-  if (e)
+  if (e) {
+    errno = e;
     return -1;
+  }
   m = header;
   if (m->m_size < 16 || (m->m_tylan & 0xf0) != 0x40 || m->m_data < 13 ||
       m->m_data > m->m_size - 3 || m->m_dsize > m->m_size - m->m_data - 3) {
@@ -54,8 +56,10 @@ int dunlink(char *data) {
   }
   l = *p;
   e = cmoc_os_modunlink(l->module);
-  if (e)
+  if (e) {
+    errno = e;
     return -1;
+  }
   *p = l->next;
   free(l);
   return 0;
@@ -65,8 +69,8 @@ char *getdrive(void) {
   void *header;
   mod_config *m;
   unsigned offset, n;
-  if (cmoc_os_modlink("init", 0, 0xc0, &header))
-    return 0;
+  int e = cmoc_os_modlink("init", 0, 0xc0, &header);
+  if (e) { errno = e; return 0; }
   m = header;
   offset = m->m_sysdrive;
   if (m->m_size < sizeof *m + 3 || offset < sizeof *m ||

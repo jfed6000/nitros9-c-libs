@@ -58,6 +58,7 @@ FILE *popen(const char *command, const char *type)
 	int param_size;
 	int saved_fd;
 	int pid;
+    int fork_error;
 	int mode;
 
 	path = (*type == 'w') ? STDIN_FILENO : STDOUT_FILENO;
@@ -103,8 +104,9 @@ FILE *popen(const char *command, const char *type)
 		return 0;
 	}
 
-	if (_os_fork(module, param_size, parameter, Objct, Prgrm, 0, &pid) != 0)
+	if ((fork_error = _os_fork(module, param_size, parameter, Objct, Prgrm, 0, &pid)) != 0)
 	{
+		errno = fork_error;
 		free(module);
 		free(parameter);
 		close(path);

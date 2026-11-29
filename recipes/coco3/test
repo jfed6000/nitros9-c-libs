@@ -1,3 +1,5 @@
+echo oscontracttest
+oscontracttest >>>-oscontracttest.out
 echo aborttest
 aborttest >>>-aborttest.out
 echo attrwraptest

@@ -5,13 +5,12 @@ _oserr              EXPORT    ;         export modern _os_* error return helper
 _oserr:
                     clra                ; keep OS-9 error code in low byte only
 _errno              EXTERNAL  ;         import C errno storage
-                    std       _errno,y  ; save error code into errno
-                    rts                 ; return to caller
+                    rts                 ; direct binding leaves errno unchanged                 ; return to caller
 
 * global return entry point for _os_xxxx calls
 _osret              EXPORT    ;         export modern _os_* success/error return helper
 _osret:
-                    bcs       _oserr    ; convert carry-set OS-9 errors into errno
+                    bcs       _oserr    ; return carry-set OS-9 error directly
 _osok               EXPORT    ; unconditional success, including zero-length I/O
 _osok:
                     clra                ; return zero on success
