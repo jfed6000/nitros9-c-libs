@@ -79,6 +79,12 @@ run_one() {
 	else
 		local nf; nf=$(grep -c '\[FAIL\]' "$RESULTS/$test.out" 2>/dev/null) || true
 		[ "${nf:-0}" -gt 0 ] && status="FAIL[$nf]" || status=PASS
+		# The process contract test must reach its final assertion. An early
+		# exit, missing executable, or empty output must never count as PASS.
+		if [ "$test" = forktest ] &&
+		   ! grep -Fq 'forktest [PASS] process contracts complete' "$RESULTS/$test.out"; then
+		    status="FAIL[incomplete]"
+		fi
 	fi
 	echo "$status" >"$RESULTS/$test.status"
 	rm -rf "$(dirname "$disk")"

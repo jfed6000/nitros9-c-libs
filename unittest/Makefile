@@ -11,6 +11,9 @@ GRAPHICS_TEST_DIR = ../graphictest
 %: %.c
 	$(CC) $(LFLAGS) $^ $(OBJS) -L../lib -lc -L../cgfx -lcgfx
 
+forktest: forktest.c
+	$(CC) $(LFLAGS) --add-os9-stack-space=2048 $^ $(OBJS) -L../lib -lc -L../cgfx -lcgfx
+
 hello: hello.c
 	$(CC) $(CMOC_CPP) -I../include -I../cgfx/include --os9 -nodefaultlibs --add-os9-stack-space=512 \
 		$^ $(OBJS) -L../lib -lc -L../cgfx -lcgfx
