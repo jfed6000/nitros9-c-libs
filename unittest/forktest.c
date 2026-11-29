@@ -4,6 +4,8 @@
 #include <string.h>
 #include <os.h>
 #include <errno.h>
+#include <unistd.h>
+#include <process.h>
 
 static int failed;
 
@@ -58,10 +60,12 @@ static void no_children(void)
 {
     int status = 0x5a5a;
     int result;
-    errno = 0;
-    result = _os_wait(&status);
-    check("wait without children", result, -1);
-    check("wait error errno", errno, E_NOCHLD);
+    process_id child_id = 0x6b6b;
+    errno = 0x1234;
+    result = _os_wait(&child_id, &status);
+    check("wait without children", result, E_NOCHLD);
+    check("direct wait preserves errno", errno, 0x1234);
+    check("wait error preserves PID", child_id, 0x6b6b);
     check("wait error preserves status", status, 0x5a5a);
 }
 
@@ -88,7 +92,10 @@ static int spawn(int code, int parent)
 static void reap(int pid, int expected)
 {
     int status = 0x5a5a;
-    int waited = _os_wait(&status);
+    int waited = -1;
+    errno = 0x1234;
+    check("direct wait success", _os_wait(&waited, &status), 0);
+    check("successful direct wait preserves errno", errno, 0x1234);
     check("wait returns forked PID", waited, pid);
     check("child parameters and exit byte", status, expected);
 }
@@ -137,9 +144,35 @@ int main(int argc, char **argv)
     }
 
     pid = spawn(37, parent);
-    if (pid >= 0)
-        check("wait with NULL status", _os_wait(NULL), pid);
+    if (pid >= 0) {
+        waited = -1;
+        check("wait with NULL status", _os_wait(&waited, NULL), 0);
+        check("NULL-status wait PID", waited, pid);
+    }
     no_children();
+    pid = spawn(200, parent);
+    if (pid >= 0) {
+        status = -1;
+        check("wait with NULL PID", _os_wait(NULL, &status), 0);
+        check("NULL-PID wait status", status, 200);
+    }
+    pid = spawn(0, parent);
+    if (pid >= 0)
+        check("wait with both outputs NULL", _os_wait(NULL, NULL), 0);
+    no_children();
+    pid = spawn(37, parent);
+    if (pid >= 0) {
+        status = -1;
+        errno = 0x1234;
+        check("legacy wait PID", wait(&status), pid);
+        check("legacy wait status", status, 37);
+        check("legacy success preserves errno", errno, 0x1234);
+    }
+    status = 0x5a5a;
+    errno = 0;
+    check("legacy wait error", wait(&status), -1);
+    check("legacy wait sets errno", errno, E_NOCHLD);
+    check("legacy wait preserves failed status", status, 0x5a5a);
 
     /* Completion order is deliberately unspecified. Match each status to
        its returned PID, and require each child to be reaped exactly once. */
@@ -150,7 +183,8 @@ int main(int argc, char **argv)
     count = (first >= 0) + (second >= 0);
     for (i = 0; i < count; ++i) {
         status = 0x5a5a;
-        waited = _os_wait(&status);
+        waited = -1;
+        check("concurrent direct wait", _os_wait(&waited, &status), 0);
         if (waited == first) { check("first child status", status, 37); first = -1; }
         else if (waited == second) { check("second child status", status, 200); second = -1; }
         else { printf("forktest [FAIL] unexpected/repeated PID=%d\n", waited); failed = 1; }

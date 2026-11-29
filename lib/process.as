@@ -7,7 +7,6 @@ __os_chain          EXPORT    ;         export chain wrapper
 __os_fork           EXPORT    ;         export fork wrapper
 
 _oserr              EXTERNAL  ;         common OS-9 error-return helper
-_os9err             EXTERNAL  ;         -1/errno error-return helper
 _osret              EXTERNAL  ;         common OS-9 success-return helper
 
                     section   code      ; begin code section
@@ -25,18 +24,21 @@ stk_os_send_signal_byte equ       5         ; low byte passed to OS-9 in B
 
 __os_wait:
 stk_os_wait_ret     equ       0         ; caller return address
-stk_os_wait_statusp equ       2         ; optional caller status pointer
-                    clra                ; clear high byte before wait call
-                    clrb                ; clear low byte before wait call
-                    os9       F_Wait    ; wait for any child process to terminate
-                    lblo      _os9err   ; return -1 and errno when no child or failure
-                    ldx       stk_os_wait_statusp,s ; load caller's status pointer
-                    beq       wait_return_pid ; skip status writeback when pointer is NULL
-                    stb       1,x       ; store child exit status in low byte
-                    clr       ,x        ; clear high byte of stored status word
-wait_return_pid     tfr       a,b       ; move child pid byte into low byte of return value
-                    clra                ; clear high byte of returned pid
-                    rts                 ; return child pid in D
+stk_os_wait_pidp    equ       2         ; optional child PID pointer
+stk_os_wait_statusp equ       4         ; optional child exit-status pointer
+                    os9       F_Wait    ; wait for a child to terminate
+                    bcs       wait_error ; return OS error directly, without errno
+                    ldx       stk_os_wait_pidp,s
+                    beq       wait_status
+                    sta       1,x       ; zero-extend child PID byte
+                    clr       ,x
+wait_status         ldx       stk_os_wait_statusp,s
+                    beq       wait_success
+                    stb       1,x       ; zero-extend child exit byte
+                    clr       ,x
+wait_success        clrb
+wait_error          clra                ; 0 on success, OS error on failure
+                    rts
 
 __os_setpr:
 stk_os_setpr_ret    equ       0         ; caller return address

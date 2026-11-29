@@ -2,6 +2,7 @@
 #define CMOC_OS9_API_H
 #include "cmoc_os9_compat.h"
 #include "os9abi.h"
+#include "os9raw.h"
 #include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -9,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+#include <types.h>
 #include <time.h>
 #include <unistd.h>
 typedef int error_code;
@@ -310,7 +312,7 @@ void u2otime(struct os_time *, const struct tm *);
 void pffinit(void);
 char *ftoa(char out[38], float);
 char *pffloat(int, int, float **);
-int cmoc_os_wait(int *);
+error_code cmoc_os_wait(process_id *, status_code *);
 int cmoc_legacy_getuid(void);
 int cmoc_legacy_getpid(void);
 #define CMOC_SIG_DFL ((cmoc_sighandler_t)0)

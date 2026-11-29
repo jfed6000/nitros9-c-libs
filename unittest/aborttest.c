@@ -17,8 +17,8 @@ main(void)
         return 1;
     }
 
-    waited_pid = _os_wait(&status);
-    if (waited_pid > 0 && status != 0)
+    err = _os_wait(&waited_pid, &status);
+    if (err == 0 && waited_pid == pid && status != 0)
         printf("%s [PASS] abort() pid=%d status=%d\n", __func__, waited_pid, status);
     else {
         printf("%s [FAIL] abort() pid=%d status=%d\n", __func__, waited_pid, status);

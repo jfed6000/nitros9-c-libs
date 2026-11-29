@@ -1,3 +1,4 @@
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <os.h>
@@ -73,7 +74,7 @@ int system(const char *command)
     if (parameter != 0)
         free(parameter);
 
-    while ((waited_pid = _os_wait(&status)) >= 0) {
+    while ((waited_pid = wait(&status)) >= 0) {
         if (waited_pid == pid)
             return status;
     }
