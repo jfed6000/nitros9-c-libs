@@ -159,3 +159,5 @@ os9/out/
 /unittest/oscontracttest
 
 /unittest/pipetest
+
+/unittest/filetest

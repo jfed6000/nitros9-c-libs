@@ -46,6 +46,7 @@ unittest-run: libs
 # PATH -- i.e. run inside the jamieleecho/coco-dev image -- and MAME_ROMPATH set
 # to a directory with a coco3 romset (coco3.rom plus a disk controller rom).
 CI_DISK        := recipes/coco3/l2_coco3_cmoc_os9.dsk
+CI_UNIT_DISK   := recipes/coco3/l2_coco3_unit_tests.dsk
 CI_BUDGET      ?= 120
 CI_BUDGET_SLOW ?= 600
 CI_JOBS        ?= 16
@@ -53,8 +54,10 @@ CI_JOBS        ?= 16
 # Run the unit tests headlessly (one MAME boot per test), gating pass/fail
 test-ci:
 	@test -n "$(MAME_ROMPATH)" || { echo "ERROR: set MAME_ROMPATH to a dir with a coco3 romset"; exit 2; }
-	$(MAKE) dsk
-	DISK_SRC=$(CI_DISK) ROMPATH=$(MAME_ROMPATH) \
+	# Leave room for output and fixtures; demos/utilities have their own image.
+	$(MAKE) -C recipes/coco3 DSKIMAGE=$(notdir $(CI_UNIT_DISK)) \
+	  CMOC_OS9_GRAPHICS_TESTS= CMOC_OS9_UTILITIES= CMOC_OS9_PACKAGES=
+	DISK_SRC=$(CI_UNIT_DISK) ROMPATH=$(MAME_ROMPATH) \
 	  BUDGET=$(CI_BUDGET) BUDGET_SLOW=$(CI_BUDGET_SLOW) JOBS=$(CI_JOBS) \
 	  bash recipes/coco3/citest.sh
 

@@ -22,6 +22,8 @@ echo fdstreamtest
 fdstreamtest >>>-fdstreamtest.out
 echo filelayout
 filelayout >>>-filelayout.out
+echo filetest
+filetest >>>-filetest.out
 echo fiotest
 fiotest >>>-fiotest.out
 echo floatfmttest

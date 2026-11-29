@@ -43,7 +43,7 @@ goexit
 openfile
 stk_openfile_ret    equ       0         ; return address from bsr
 stk_openfile_fdbuf  equ       2         ; caller's 16-byte descriptor buffer
-stk_openfile_path   equ       24        ; pathname pointer in the caller frame
+stk_openfile_path   equ       stk_attr_path+22 ; caller pathname after saved regs, locals, BSR
                     ldx       stk_openfile_path,s ; load pathname pointer argument
                     os9       I_Open    ; open the path using mode in A
                     bcc       getfd     ; fetch descriptor contents on success

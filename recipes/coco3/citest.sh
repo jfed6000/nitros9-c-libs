@@ -104,6 +104,7 @@ run_one() {
 		# Require completion for contract suites, without hiding assertion counts.
 		if [ "$status" = PASS ]; then
 			case "$test" in
+				filetest) marker='^filetest \[PASS\] [0-9]+ file contracts complete' ;;
 				forktest) marker='forktest \[PASS\] process contracts complete' ;;
 				pipetest) marker='pipetest \[PASS\] pipe process contracts complete' ;;
 				oscontracttest) marker='^oscontracttest \[PASS\] [0-9]+ direct errno checks complete' ;;
@@ -115,6 +116,9 @@ run_one() {
 		fi
 	fi
 	echo "$status" >"$RESULTS/$test.status"
+	if [ "$status" != PASS ]; then
+		{ os9 dir -e "$disk"; os9 free "$disk"; } >"$RESULTS/$test.disk-info" 2>&1
+	fi
 	rm -rf "$(dirname "$disk")"
 }
 
@@ -179,6 +183,7 @@ if [ ${#failed[@]} -gt 0 ]; then
 		t=${result%%:*}
 		echo "--- $t output ---"
 		cat "$RESULTS/$t.out"
+		cat "$RESULTS/$t.disk-info"
 	done
 	exit 1
 fi

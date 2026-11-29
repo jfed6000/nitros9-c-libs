@@ -70,3 +70,6 @@ writeback, unchanged errno, exit byte 200, and legacy wait conversion.
 
 See [pipe and inherited-path contracts](pipe-tests.md) for blocking I/O, EOF,
 path-image ownership, and shared file-position coverage.
+
+See [file and directory contracts](file-tests.md) for RBF access modes,
+permission changes, seek/EOF, directory changes, and error/output coverage.
