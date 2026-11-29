@@ -66,6 +66,7 @@ os9 attr -q -ne -npe "$disk,startup" >/dev/null 2>&1
 # writes a manifest of (index, name, opts) into RESULTS_DIR/manifest.tsv that
 # pairs MAME's auto-numbered PNGs with the scenario's logical names.
 export GXTEST_RESULTS="$RESULTS_DIR" GXTEST_SCENARIO="$SCENARIO_NAME"
+export GXTEST_RUN_TOKEN="${GXTEST_RUN_TOKEN:-$$-$RANDOM}"
 # Write a small shim that boots NitrOS-9 from BASIC (since -autoboot_script
 # precludes -autoboot_command), then sets up the Lua path and runs the scenario.
 shim="$RESULTS_DIR/_shim.lua"
@@ -156,6 +157,14 @@ if [ "$mame_rc" = 124 ] || [ "$mame_rc" = 137 ] || [ "$mame_rc" = 142 ]; then
 	echo "[$SCENARIO_NAME] MAME killed by WALL_TIMEOUT=${WALL_TIMEOUT}s" >&2
 fi
 
+# A Lua assertion can fail after earlier snapshots were already written.
+# Never accept those partial captures as a successful scenario.
+if grep -Fq '[shim] scenario error:' "$RESULTS_DIR/mame.log"; then
+    echo "[$SCENARIO_NAME] scenario assertion failed:" >&2
+    tail -20 "$RESULTS_DIR/mame.log" >&2
+    exit 2
+fi
+
 # MAME emits snapshots as <snapshot_directory>/<system>/<NNNN>.png. Flatten and
 # rename in manifest order so we have actual/<name>.png for compare.
 manifest="$RESULTS_DIR/manifest.tsv"
@@ -207,6 +216,14 @@ while IFS=$'\t' read -r idx name compare max_delta max_pct min_ssim mask; do
 		fail=1
 	fi
 done <"$manifest"
+
+# Optional scenario-specific checks can inspect the completed private disk.
+if [ -f "$SCENARIO_DIR/check.sh" ]; then
+    if ! bash "$SCENARIO_DIR/check.sh"; then
+        summary+="postcheck: FAILED"$'\n'
+        fail=1
+    fi
+fi
 
 if [ "$fail" = 0 ]; then
 	echo "[$SCENARIO_NAME] OK ($RESULTS_DIR)"

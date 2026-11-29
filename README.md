@@ -98,7 +98,7 @@ This will create a disk image called `test.dsk` which you can mount in an
 emulator and run under NitrOS-9. A convenient script named `go` is placed in
 the root folder of the disk. You can run this script to execute the
 non-graphical runtime and regression tests. The CoCo 3-specific graphics
-programs such as `wintest` are built onto the disk as separate manual tests
+programs such as `wintest` are built onto the disk as separate graphics regression tests
 under `graphictest/`. The standalone maze demo has moved to
 [nitros9-apps/maze](https://github.com/nitros9project/nitros9-apps/tree/main/maze).
 

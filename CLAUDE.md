@@ -149,7 +149,7 @@ See `graphictest/README.md` for the long-form docs. The short version:
 2. **Build it onto the disk** by adding it to `CMOC_OS9_GRAPHICS_TESTS` in
    `recipes/coco3/recipe.mak`. If it needs more than the default OS-9 data
    memory (a stack-overflow at runtime), give it an explicit Makefile rule
-   in `unittest/Makefile` with `--add-os9-stack-space=NNNN` (wintest uses 5518;
+   in `unittest/Makefile` with `--add-os9-stack-space=NNNN` (wintest uses 2048;
    bigger programs may need more).
 
 3. **Write the scenario** at `graphictest/scenarios/<name>/scenario.lua`:
@@ -237,9 +237,10 @@ refactor.
       .fields["Monitor Type"].user_value = 1  -- 1 = RGB, 0 = Composite
   ```
 
-- **`wintest` is deterministic** because the source redefines
-  `time()` as `return 0;`. `srand(0)` produces the same maze every boot,
-  so even `ssim` matches give 1.0 -- a fresh random maze would not.
+- **`wintest` uses fixed graphics and exact pixel comparisons.** Its scenario
+  drives UP/DOWN palette changes, RIGHT/LEFT window selection and SPACE exit.
+  `check.sh` verifies full-frame restoration and a unique shell marker on the
+  private disk. It no longer contains maze generation or a time() stub.
 
 - **Goldens are pinned to the MAME version that blessed them.** Different MAME
   releases render the CoCo3 screen at different geometry / palette values.
@@ -301,9 +302,9 @@ Rough signatures observed in this project:
 | ~62% green (32,128,0) / ~37% black          | Still at the Color BASIC `OK` prompt  |
 | ~99% green / ~1% black                      | Color BASIC `OK` with nothing typed   |
 | ~80% purple (64,0,128) / ~20% black + white | NitrOS-9 `/term` cowin window         |
-| ~80% black / white + dark grey              | A maze (RGB-mode palette 0/63/07)     |
+| Black background, colored shapes and white labels | Focused wintest graphics          |
 
-If the screen is purple instead of "mazey", the program was launched but
+If the screen is purple instead of showing the expected graphics, the program was launched but
 its `_cgfx_select()` didn't switch the GIME -- check that you used
 interactive launch and the recipe startup ran.
 

@@ -16,7 +16,7 @@ hello: hello.c
 		$^ $(OBJS) -L../lib -lc -L../cgfx -lcgfx
 
 wintest: $(GRAPHICS_TEST_DIR)/wintest.c
-	$(CC) $(CMOC_CPP) -I../include -I../cgfx/include --os9 -nodefaultlibs --add-os9-stack-space=5518 \
+	$(CC) $(CMOC_CPP) -I../include -I../cgfx/include --os9 -nodefaultlibs --add-os9-stack-space=2048 \
 		$^ $(OBJS) -L../lib -lc -L../cgfx -lcgfx
 
 text40: $(GRAPHICS_TEST_DIR)/text40.c

@@ -1,0 +1,89 @@
+{
+  "compiler": "CMOC 0.1.101",
+  "emulator": "MAME 0.289 coco3, RGB monitor",
+  "module": {
+    "module_bytes": 3704,
+    "data_bytes": 2366,
+    "module_sha256": "441abf4e03352b81269fc816a8518ff40578e5a94ae2c56934c4e2c3c0423420",
+    "crc_valid": true
+  },
+  "previous_maze_copy": {
+    "module_bytes": 7853,
+    "data_bytes": 24576,
+    "module_sha256": "d98dd98f1a92070e14537bb927345f0c7a3173676ee00e5a3fdf6dc081c824ee",
+    "crc_valid": true
+  },
+  "stack_reservation_bytes": 2048,
+  "graphics_scenarios": {
+    "wintest": {
+      "passed": true,
+      "captures": 5
+    },
+    "text40": {
+      "passed": true,
+      "captures": 1
+    },
+    "text40edit": {
+      "passed": true,
+      "captures": 2
+    },
+    "gfx80": {
+      "passed": true,
+      "captures": 1
+    },
+    "gfx80draw": {
+      "passed": true,
+      "captures": 1
+    },
+    "gfx40draw": {
+      "passed": true,
+      "captures": 1
+    },
+    "gfx40win": {
+      "passed": true,
+      "captures": 7
+    },
+    "gfx40buf": {
+      "passed": true,
+      "captures": 1
+    }
+  },
+  "negative_controls": {
+    "lua_assertion_after_pixel_matching_capture": {
+      "passed": true,
+      "runner_exit_code": 2
+    },
+    "stale_exit_marker_rejected": {
+      "passed": true,
+      "checker_exit_code": 216
+    }
+  },
+  "references": {
+    "01-window-a.png": "e9a1b65de0583aad50bd855aa3a4d351e59a0288c1928a6950dbcf2b73c2bba3",
+    "02-palette-changed.png": "e470187a270084eb2cd426d1568c85fe5c673b930973c10d9976f74597298440",
+    "03-window-b.png": "a83d30e146de3c73cb6813d50d43bb10f9dbf37dd2ae6a89a69fe8ce57825025",
+    "04-window-a-restored.png": "e470187a270084eb2cd426d1568c85fe5c673b930973c10d9976f74597298440",
+    "05-palette-restored.png": "e9a1b65de0583aad50bd855aa3a4d351e59a0288c1928a6950dbcf2b73c2bba3"
+  },
+  "source_sha256": "d0d2026f74ac20b9da96fe258b2851ab9246e3285186f9049010c563accc309f",
+  "cgfx_archive_sha256": "5ebc1c168ebbe85cc43729bfb09d1ed6bd98ee49371ceb84a3a7b6bd1833665e",
+  "c_library_archive_sha256": "2fc55b900a1427cfa8212ddb8b955ddc91fbd1c1b6e9370550a56c713c2e1ef1",
+  "boot": {
+    "recipe": "recipes/coco3; graphics-only local subset",
+    "nitros9_commit": "e267d17baa05f65c6cc5ecd5f9bfd378a83e6a10",
+    "grfdrv_sha256": "5c5f52597306a8b062828bafcd19e288d7ee1160d8da76e76800ab0e2721e9c5",
+    "sys_assets": {
+      "stdfonts": "e387122f572984c59c83d99eef6764c8b07509fb7de71ee4795158a3a721a48e",
+      "stdpats_16": "1b2c84daf25e853ea1eb5979cc64a2c4ac3261d26883ed5e512e84acd02bb5c7",
+      "stdpats_2": "cbf783870c288c910cd5269b1a30f7c501864aa2f78be594ac7ee0c5cbb6abcb",
+      "stdpats_4": "890a0a0f95b0940bb56a3a54f0f5034fd68b49efa7ac5ede807acc233186802d",
+      "stdptrs": "267352d5ba04d53f48c2d5efb5a9454b9f4372cc53d462a85cfa8528f2e66aef"
+    },
+    "image_sha256": "dab32928f222a3a860609e176e20471a06a2f3f72bee5957dec252b1c6297dbf",
+    "container": "80 tracks, two sides, 18 sectors, 256-byte sectors; JVC geometry header for local MAME"
+  },
+  "coverage_limits": [
+    "Physical hardware not tested",
+    "Local validation built libraries and the graphics subset; the full console-unit suite was not run"
+  ]
+}
