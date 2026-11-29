@@ -122,7 +122,7 @@ stk_os_gs_fd_count  equ       6         ; count pointer for descriptor bytes
                     ldb       #SS_FD    ; request file descriptor sector block
                     lda       stk_os_gs_fd_path_byte+2,s ; pass path descriptor in A
                     ldx       stk_os_gs_fd_buffer+2,s ; load descriptor buffer pointer
-                    ldy       stk_os_gs_fd_count+2,s ; load byte-count pointer
+                    ldy       [stk_os_gs_fd_count+2,s] ; load requested byte count
                     os9       I_GetStt  ; read descriptor bytes into caller buffer
                     puls      y         ; restore preserved register
                     lbra      _osret    ; return error_code status

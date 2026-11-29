@@ -74,19 +74,19 @@ int _gs_eof(int p) {
   int v, e = cmoc_os_gs_eof(p, &v);
   return e ? legacy(e) : v;
 }
-int _gs_opt(int p, void *v) { return cmoc_os_getstat(SS_Opt, p, v, 0); }
-int _gs_devn(int p, char *v) { return cmoc_os_getstat(SS_DevNm, p, v, 0); }
+int _gs_opt(int p, void *v) { return legacy(cmoc_os_getstat(SS_Opt, p, v, 0)); }
+int _gs_devn(int p, char *v) { return legacy(cmoc_os_getstat(SS_DevNm, p, v, 0)); }
 int _gs_gfd(int p, void *v, int n) {
-  return cmoc_os_getstat(SS_FD, p, v, (void *)(uintptr_t)(unsigned)n);
+  return legacy(cmoc_os_getstat(SS_FD, p, v, (void *)(uintptr_t)(unsigned)n));
 }
-int _ss_opt(int p, void *v) { return cmoc_os_setstat(SS_Opt, p, v, 0, 0); }
-int _ss_pfd(int p, void *v) { return cmoc_os_setstat(SS_FD, p, v, 0, 0); }
-int _ss_ssig(int p, void *v) { return cmoc_os_setstat(SS_SSig, p, v, 0, 0); }
-int _ss_tiks(int p, void *v) { return cmoc_os_setstat(SS_Ticks, p, v, 0, 0); }
-int _ss_rest(int p, void *v) { return cmoc_os_setstat(SS_Reset, p, v, 0, 0); }
-int _ss_lock(int p, void *v) { return cmoc_os_setstat(SS_Lock, p, v, 0, 0); }
-int _ss_attr(int p, void *v) { return cmoc_os_setstat(SS_Attr, p, v, 0, 0); }
-int _ss_rel(int p) { return cmoc_os_ss_relea(p); }
+int _ss_opt(int p, void *v) { return legacy(cmoc_os_setstat(SS_Opt, p, v, 0, 0)); }
+int _ss_pfd(int p, void *v) { return legacy(cmoc_os_setstat(SS_FD, p, v, 0, 0)); }
+int _ss_ssig(int p, void *v) { return legacy(cmoc_os_setstat(SS_SSig, p, v, 0, 0)); }
+int _ss_tiks(int p, void *v) { return legacy(cmoc_os_setstat(SS_Ticks, p, v, 0, 0)); }
+int _ss_rest(int p, void *v) { return legacy(cmoc_os_setstat(SS_Reset, p, v, 0, 0)); }
+int _ss_lock(int p, void *v) { return legacy(cmoc_os_setstat(SS_Lock, p, v, 0, 0)); }
+int _ss_attr(int p, void *v) { return legacy(cmoc_os_setstat(SS_Attr, p, v, 0, 0)); }
+int _ss_rel(int p) { return legacy(cmoc_os_ss_relea(p)); }
 int _ss_size(int p, void *hi, void *lo) {
-  return cmoc_os_setstat(SS_Size, p, hi, lo, 0);
+  return legacy(cmoc_os_setstat(SS_Size, p, hi, lo, 0));
 }

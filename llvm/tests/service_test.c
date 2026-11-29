@@ -38,7 +38,6 @@ int cmoc_os_close(int fd) {
 int cmoc_os_modlink(const char *name, int lang, int type, void **p) {
   assert(lang == 0);
   if (missing) {
-    errno = E$MNF;
     return E$MNF;
   }
   assert(type == 0x40 || (!strcmp(name, "init") && type == 0xc0));

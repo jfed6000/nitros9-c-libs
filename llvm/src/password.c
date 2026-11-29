@@ -5,12 +5,16 @@ char _pwdelim = OS9DLM;
 static char buffer[PWSIZ + 1];
 static PWENT entry;
 void setpwent(void) {
-  if (path >= 0)
-    cmoc_os_seek(path, 0);
+  if (path >= 0) {
+    int e = cmoc_os_seek(path, 0);
+    if (e) errno = e;
+  }
 }
 void endpwent(void) {
-  if (path >= 0)
-    cmoc_os_close(path);
+  if (path >= 0) {
+    int e = cmoc_os_close(path);
+    if (e) errno = e;
+  }
   path = -1;
 }
 int getpwdlm(void) { return _pwdelim; }
