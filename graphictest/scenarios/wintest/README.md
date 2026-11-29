@@ -15,7 +15,7 @@ and closes both paths, including on setup failures.
 | 05-palette-restored | DOWN | Identical pixels to capture 01 |
 
 SPACE then closes both windows. The scenario types a command without spaces
-(`date>w<run-token>`); the host postcheck requires that uniquely named,
+(`mfree>w<run-token>`); the host postcheck requires that uniquely named,
 nonempty marker file on the finished private disk. The probe cannot itself
 press SPACE and accidentally terminate a still-running test. No marker is
 written to the source boot image.

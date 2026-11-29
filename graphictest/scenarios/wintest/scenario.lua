@@ -32,7 +32,7 @@ press("SPACE")
 -- probe contains no spaces, so it cannot itself trigger the SPACE exit key.
 local token = assert(os.getenv("GXTEST_RUN_TOKEN"), "missing run token")
 g.type("\r")
-local command = "date>w" .. token .. "\r"
+local command = "mfree>w" .. token .. "\r"
 local nk = manager.machine.natkeyboard
 for first = 1, #command, 8 do
     nk:post(command:sub(first, first + 7))
