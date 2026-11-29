@@ -16,8 +16,9 @@ controlled children from its own module, and requires no helper executable.
   bytes. Reads and writes accept positive partial transfers and validate
   all 512 bytes in order.
 - Closing a parent path image preserves the child's inherited image.
-- A remaining duplicate writer reference prevents EOF. Closing the final
-  writer wakes the reader with a zero-byte legacy read.
+- Another open image of the pipe path prevents EOF. Closing the final
+  other image wakes the reader with a zero-byte legacy read. Both opens use
+  mode 3; anonymous PipeMan does not distinguish readers from writers.
 - Closing a child's image preserves the parent's image.
 - A child reads and closes an inherited regular file. The parent's next
   read sees the next bytes, proving both a surviving image and a shared
@@ -27,8 +28,8 @@ controlled children from its own module, and requires no helper executable.
   3 and 4, catching per-process path leaks.
 
 There are eight reader/writer cycles plus pipe-close and regular-file
-children: 18 child runs and 171 passing checks. Many checks repeat to
-exercise cleanup; they are not 171 distinct kernel features. The fixture
+children: 18 child runs, 170 checks, and one completion marker. Many checks repeat to
+exercise cleanup; they are not 170 distinct kernel features. The fixture
 file is created only on the runner's private disk and removed after use.
 This is bounded lifecycle coverage, not global memory exhaustion or a
 measurement of scheduler fairness.
@@ -39,7 +40,9 @@ Separate data/control pipes carry phase handshakes. While data or EOF is
 withheld, the parent polls F$GPrDsc across scheduling yields and requires two
 consecutive live kernel-context observations. It then releases the condition
 and verifies the payload or completion token. These observations support the
-phase checks; they do not measure precise wakeup latency.
+phase checks: NitrOS-9 does not time-slice processes in system state, so a
+live child observed there by the running parent has yielded by sleeping in
+the kernel. The observations do not measure precise wakeup latency.
 
 The descriptor buffer is 512 bytes and P$State is offset 0x0c for Level 2.
 This test does not apply that layout to Level 1. Named/larger-buffer PipeMan
@@ -64,7 +67,7 @@ TESTS=pipetest DISK_SRC=/absolute/path/test.dsk ROMPATH=/absolute/path/roms \
 The runner requires the final `pipetest [PASS] pipe process contracts complete`
 marker. An early silent successful exit is `FAIL[incomplete]`. A private
 negative-control child that skips waiting for EOF is rejected by the
-remaining-writer assertion. Neither fault is a production test mode.
+remaining-open-image assertion. Neither fault is a production test mode.
 
 A recorded `[FAIL]` now remains an assertion failure even if the program
 stops the shell procedure before its completion sentinel. It is not retried
@@ -74,7 +77,21 @@ normal timeout/escalation path. The emulator budget bounds blocked tests.
 ## Validation
 
 Local validation used MAME 0.289 on a CoCo 3 Level 2 boot disk. The complete
-CMOC suite passes 54/54 tests. The same pipetest source passes all 171 checks
+CMOC suite passes 54/54 tests. The same pipetest source passes all 170 checks and emits the completion marker
 with CMOC 0.1.101, native C3, and LLVM, using explicit child exit calls.
 The EOF-bypass control reports `FAIL[1]`; a silent successful replacement
 reports `FAIL[incomplete]`. No tests are quarantined.
+
+CI currently builds and runs pipetest with CMOC only. The C3 and LLVM
+results above are local runs, not CI coverage. A separate follow-up should
+stage each compiler's module into the same Level 2 disk and run this suite
+with the same completion and failure gates; C3's current CI job checks its
+library and ABI probes, and LLVM needs reproducible toolchain provisioning
+before that runtime matrix can be added.
+
+Parent checks flush stdout immediately. Payload diagnostics flush stdout
+before writing to stderr and flush stderr afterward. Children retain stderr
+for diagnostics because their stdout carries pipe protocol messages.
+Only parent checks emit `[FAIL]`; child payload diagnostics do not add a
+second assertion marker for the same transfer failure. Failure counts are
+assertion counts, not necessarily independent root causes.

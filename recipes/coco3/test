@@ -1,5 +1,3 @@
-echo pipetest
-pipetest >>>-pipetest.out
 echo oscontracttest
 oscontracttest >>>-oscontracttest.out
 echo aborttest
@@ -62,6 +60,8 @@ echo osiotest
 osiotest >>>-osiotest.out
 echo osopenerrtest
 osopenerrtest >>>-osopenerrtest.out
+echo pipetest
+pipetest >>>-pipetest.out
 echo popentest
 popentest >>>-popentest.out
 echo printtest

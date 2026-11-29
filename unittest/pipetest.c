@@ -18,6 +18,7 @@ static int check(const char *name, int yes)
 {
     if (!yes) { printf("pipetest [FAIL] %s errno=%d\n", name, errno); failed = 1; }
     else printf("pipetest [PASS] %s\n", name);
+    fflush(stdout);
     return yes;
 }
 static int pattern(int n) { return (n * 17 + 3) & 255; }
@@ -41,7 +42,9 @@ static int payload(int path, int writing)
             n = write(path, (const char *)buffer, wanted);
         } else n = read(path, (char *)buffer, wanted);
         if (n <= 0 || n > wanted) {
-            fprintf(stderr, "pipetest [FAIL] transfer pos=%d count=%d errno=%d\n", pos, n, errno);
+            fflush(stdout);
+            fprintf(stderr, "pipetest diagnostic: transfer pos=%d count=%d errno=%d\n", pos, n, errno);
+            fflush(stderr);
             return 0;
         }
         if (!writing)
@@ -50,7 +53,9 @@ static int payload(int path, int writing)
                     got = buffer[i];
                     got &= 255;
                     if (got != pattern(pos + i)) {
-                        fprintf(stderr, "pipetest [FAIL] byte pos=%d got=%d expected=%d\n", pos+i, got, pattern(pos+i));
+                        fflush(stdout);
+            fprintf(stderr, "pipetest diagnostic: byte pos=%d got=%d expected=%d\n", pos+i, got, pattern(pos+i));
+                        fflush(stderr);
                         return 0;
                     }
                 }
@@ -113,8 +118,11 @@ static int blocked(void)
 {
     registers_6809 regs;
     int i, stable = 0, ticks;
-    /* After R/H, the child has no work except the specified pipe I/O.
-       Observe it in a kernel call across two scheduling opportunities. */
+    /* Level 2 only: after R/H, the child has only the specified pipe I/O.
+       NitrOS-9 does not time-slice a process in system state. If the parent
+       can run and observe a live child in system state, that child yielded
+       by sleeping in the kernel, rather than merely executing a kernel call.
+       Require this observation across two scheduling opportunities. */
     for (i = 0; i < 30; ++i) {
         ticks = 1; _os9_sleep(&ticks);
         memset(&regs, 0, sizeof(regs));
@@ -150,13 +158,13 @@ static int reader_round(void)
     if (!check("reader handshake", receive(control, 'R'))) goto done;
     if (!check("empty pipe read blocks", blocked())) goto done;
     keep = dup(data);
-    if (!check("duplicate writer path", keep >= 0)) goto done;
+    if (!check("duplicate pipe path", keep >= 0)) goto done;
     close(data); data = -1;
     if (!check("parent close preserves child's inherited path", payload(keep, 1))) goto done;
     if (!check("reader consumed complete payload", receive(control, 'H'))) goto done;
-    if (!check("remaining writer reference prevents EOF", blocked())) goto done;
+    if (!check("another open image prevents EOF", blocked())) goto done;
     close(keep); keep = -1;
-    if (!check("last writer close wakes reader with EOF", receive(control, 'E'))) goto done;
+    if (!check("last other image close wakes reader with EOF", receive(control, 'E'))) goto done;
     ok = reap(0);
 done:
     if (data >= 0) close(data);
@@ -225,7 +233,7 @@ done:
     if (file >= 0) close(file);
     if (control >= 0) close(control);
     if (created) check("remove inheritance fixture", _os_delete(name, 0) == 0);
-    return ok && !failed;
+    return ok;
 }
 int main(int argc, char **argv)
 {

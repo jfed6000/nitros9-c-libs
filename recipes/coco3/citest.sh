@@ -96,6 +96,8 @@ run_one() {
 	else
 		local nf; nf=$(grep -c '\[FAIL\]' "$RESULTS/$test.out" 2>/dev/null) || true
 		if [ "${nf:-0}" -gt 0 ]; then status="FAIL[$nf]"
+		# Output is extracted twice. Fail closed if the second extraction
+		# loses a failure already observed by run_once (e.g. a copy error).
 		elif [ "$state" = ASSERTIONFAIL ]; then status='FAIL[assertion]'
 		else status=PASS
 		fi
