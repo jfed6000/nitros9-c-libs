@@ -44,7 +44,7 @@ fi
 mkdir -p "$RESULTS_DIR/actual" "$RESULTS_DIR/diff" "$RESULTS_DIR/golden" "$RESULTS_DIR/mame-snap"
 
 # Per-scenario disk: inject a startup that auto-runs PROGRAM and writes a
-# completion sentinel. wintest/maze loop until SPACE; -seconds_to_run ends MAME.
+# completion sentinel. wintest loops until SPACE; -seconds_to_run ends MAME.
 disk="$RESULTS_DIR/disk.dsk"
 cp "$DISK_SRC" "$disk"
 # Use the recipe's own startup verbatim, which leaves us at the OS-9 shell
@@ -66,6 +66,7 @@ os9 attr -q -ne -npe "$disk,startup" >/dev/null 2>&1
 # writes a manifest of (index, name, opts) into RESULTS_DIR/manifest.tsv that
 # pairs MAME's auto-numbered PNGs with the scenario's logical names.
 export GXTEST_RESULTS="$RESULTS_DIR" GXTEST_SCENARIO="$SCENARIO_NAME"
+export GXTEST_RUN_TOKEN="${GXTEST_RUN_TOKEN:-$$-$RANDOM}"
 # Write a small shim that boots NitrOS-9 from BASIC (since -autoboot_script
 # precludes -autoboot_command), then sets up the Lua path and runs the scenario.
 shim="$RESULTS_DIR/_shim.lua"
@@ -85,7 +86,7 @@ package.path = "$abs_shared/?.lua;" .. package.path
 --      shell does.
 -- Force the coco3 monitor type to RGB so colors are consistent across
 -- hosts (composite mode has phasing artifacts that make goldens flaky).
-manager.machine.ioport.ports[":screen_config"].fields["Monitor Type"]:set_value(1)
+manager.machine.ioport.ports[":screen_config"].fields["Monitor Type"].user_value = 1
 
 -- Single :post() with the whole short string works (the natkeyboard
 -- handles inter-char timing internally); chunked per-char posting drops
@@ -156,6 +157,14 @@ if [ "$mame_rc" = 124 ] || [ "$mame_rc" = 137 ] || [ "$mame_rc" = 142 ]; then
 	echo "[$SCENARIO_NAME] MAME killed by WALL_TIMEOUT=${WALL_TIMEOUT}s" >&2
 fi
 
+# A Lua assertion can fail after earlier snapshots were already written.
+# Never accept those partial captures as a successful scenario.
+if grep -Fq '[shim] scenario error:' "$RESULTS_DIR/mame.log"; then
+    echo "[$SCENARIO_NAME] scenario assertion failed:" >&2
+    tail -20 "$RESULTS_DIR/mame.log" >&2
+    exit 2
+fi
+
 # MAME emits snapshots as <snapshot_directory>/<system>/<NNNN>.png. Flatten and
 # rename in manifest order so we have actual/<name>.png for compare.
 manifest="$RESULTS_DIR/manifest.tsv"
@@ -207,6 +216,14 @@ while IFS=$'\t' read -r idx name compare max_delta max_pct min_ssim mask; do
 		fail=1
 	fi
 done <"$manifest"
+
+# Optional scenario-specific checks can inspect the completed private disk.
+if [ -f "$SCENARIO_DIR/check.sh" ]; then
+    if ! bash "$SCENARIO_DIR/check.sh"; then
+        summary+="postcheck: FAILED"$'\n'
+        fail=1
+    fi
+fi
 
 if [ "$fail" = 0 ]; then
 	echo "[$SCENARIO_NAME] OK ($RESULTS_DIR)"

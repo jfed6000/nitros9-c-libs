@@ -110,7 +110,7 @@ graphics-test: gfx-have-disk
 	echo "Graphics-test results: $$base"; \
 	exit $$fail
 
-# Run a single graphics-test scenario by name (e.g. `make graphics-test-maze`)
+# Run a single graphics-test scenario by name (e.g. `make graphics-test-wintest`)
 graphics-test-%: gfx-have-disk
 	@test -n "$(MAME_ROMPATH)" || { echo "ERROR: set MAME_ROMPATH to a dir with a coco3 romset"; exit 2; }
 	DISK_SRC=$(CI_DISK) ROMPATH=$(MAME_ROMPATH) BUDGET=$(GFX_BUDGET) \
