@@ -133,3 +133,18 @@ Goldens are reviewed in PRs because they live in git.
 
 The standalone maze demo and its graphics scenario moved to
 [nitros9-apps/maze](https://github.com/nitros9project/nitros9-apps/tree/main/maze).
+
+### Focused window test
+
+`wintest` draws fixed type-7 (640×200, four-color) primitives in two independent
+windows. UP toggles the selected palette; DOWN restores its base palette;
+LEFT/RIGHT select A/B; SPACE closes both windows and returns to the caller.
+The scenario checks five frames with zero pixel tolerance. Its postcheck also
+checks the expected RGB colors, unchanged A pixels after selecting B and back,
+exact palette restoration, and a unique nonempty file written by the caller
+shell after SPACE. See [scenario details](scenarios/wintest/README.md).
+
+Scenarios may provide `check.sh` for post-emulator checks. The runner exports
+`GXTEST_RESULTS` (including the private `disk.dsk` and captured `actual/` PNGs)
+and a unique `GXTEST_RUN_TOKEN`; a nonzero check status fails the scenario.
+Lua assertions also fail the runner even when earlier snapshots were captured.
