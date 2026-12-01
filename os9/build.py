@@ -161,7 +161,7 @@ def main():
     archive.unlink(missing_ok=True)
     run([a.ar, 'rcs', archive, *objects, *a.extra_object])
     sources = [ROOT / 'lib' / (n + '.as') for n in UNITS]
-    sources += [ROOT / 'os9/build.py', ROOT / 'os9/include/os9.h']
+    sources += [ROOT / 'os9/build.py', ROOT / 'os9/include/os9.h', ROOT / 'os9/NOTICE']
     sources += sorted((ROOT / 'include').glob('*.h'))
     sources += sorted((ROOT / 'include').glob('*.d'))
     sources += [ROOT / 'c3' / n for n in ('native_asm.py', 'native_sources.py', 'profiles.py', 'split_code.py')]
