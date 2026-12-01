@@ -105,15 +105,16 @@ extern "C" {
 #define OS9_SHARE    0x40
 #define OS9_DIR      0x80
 
-/* The OS-9 error code of the last failed call (the C library's errno when
- * one is linked; libclang_rt.os9.a carries a weak definition for programs
- * without one).  Lives in the process data area like every other writable
- * object. */
+/* Error storage for higher-level adapters; ABI 2 native calls leave it
+ * unchanged on success and failure. Standalone libclang_rt.os9.a _read/_write
+ * store raw OS-9 error codes. Picolibc's POSIX adapters translate to its errno
+ * values. Lives in the process data area like every writable object. */
 extern int errno;
 
 /*
  * OS9_SYSCALL(code, (outputs), (inputs))
  *
+ * Public escape hatch for services without a declared native entry.
  * The system call itself: `os9 code` with the given asm operand lists, each
  * wrapped in one pair of parentheses.  Register constraints: A, B, d (D),
  * x, y; "c" is the carry flag (1 = the call failed, B holds the error code).
@@ -130,7 +131,8 @@ extern int errno;
  *
  * A call that hands back the pair D has no accumulator left for the carry,
  * which needs a byte register to be read into: use OS9_SYSCALL_BERR for
- * those, which reports the failure in B instead.
+ * those, which reports the failure in B instead. U is the process data base;
+ * calls that use or return U need an out-of-line save/restore assembly entry.
  */
 
 #define __OS9_UNPAREN(...) __VA_ARGS__
@@ -209,7 +211,7 @@ extern char  __os9_progname[]; /* NUL-terminated module name */
  * POSIX-style and NitrOS-9 names (`$` in an identifier needs
  * -fdollars-in-identifiers, which the mc6809-unknown-os9 driver enables;
  * define OS9_NO_DOLLAR_NAMES to hide them).  A C library's read()/write()
- * are separate functions built on the shims. */
+ * are separate functions built on the native calls, with POSIX errno mapping. */
 void _exit(int __status) __attribute__((__noreturn__));
 int  _write(int __fd, const void *__buf, int __n);
 int  _read(int __fd, void *__buf, int __n);

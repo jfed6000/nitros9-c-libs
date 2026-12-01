@@ -7,7 +7,7 @@ syntax change. No generated entry calls a foreign calling convention.
 import argparse
 import json
 import hashlib
-from pathlib import Path
+from pathlib import Path, PurePath
 import re
 import subprocess
 import sys
@@ -25,7 +25,10 @@ HELPERS = {'_osret', '_osok', '_oserr', '_os9err', '_sysret'}
 
 
 def run(args, **kw):
-    return subprocess.check_output([str(x) for x in args], **kw)
+    # Native LWASM recognizes drive letters, but its include-directory scanner
+    # splits only on '/'. Keep Windows paths native and forward-slashed.
+    return subprocess.check_output([x.as_posix() if isinstance(x, PurePath) else str(x)
+                                    for x in args], **kw)
 
 
 def select_llvm_inputs(text):

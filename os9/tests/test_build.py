@@ -1,14 +1,22 @@
 """Check native assembly selection, aliases, and error/data relocation."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'os9'))
-from build import generate, select_llvm_inputs
+from build import generate, select_llvm_inputs, run
+from unittest.mock import patch
 
 
 class AssemblySelectionTests(unittest.TestCase):
+    def test_native_windows_paths_keep_drive_and_include_separators(self):
+        with patch('build.subprocess.check_output', return_value=b'ok') as execute:
+            self.assertEqual(run([PureWindowsPath(r'C:\tools\lwasm.exe'), '-P',
+                                  PureWindowsPath(r'D:\source tree\lib\io.as')]), b'ok')
+        execute.assert_called_once_with(['C:/tools/lwasm.exe', '-P',
+                                         'D:/source tree/lib/io.as'])
+
     def test_pointer_argument_has_no_bridge_or_redundant_moves(self):
         text = ''' section code
 __os_getime EXPORT
