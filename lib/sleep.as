@@ -2,6 +2,7 @@
 
 __os9_sleep         EXPORT    ;         export sleep wrapper
 
+_oserr              EXTERNAL  ; invalid required pointer
 _osret              EXTERNAL  ;         common successful return helper
 
                     section   code      ; begin code section
@@ -9,9 +10,17 @@ _osret              EXTERNAL  ;         common successful return helper
 __os9_sleep:
 stk_os9_sleep_ret   equ       0         ; caller return address
 stk_os9_sleep_ticksp equ       2         ; pointer to sleep tick count
-                    ldx       [stk_os9_sleep_ticksp,s] ; load current tick count from caller's pointer
-                    os9       F_Sleep   ; sleep for the requested number of ticks
-                    stx       [stk_os9_sleep_ticksp,s] ; write back remaining ticks if sleep was interrupted
-                    lbra      _osret    ; return through common success path
+                    pshs      y
+                    ldy       stk_os9_sleep_ticksp+2,s ; required in/out pointer
+                    beq       sleep_badaddr
+                    ldx       ,y
+                    os9       F_Sleep
+                    stx       ,y        ; preserve the caller pointer across F$Sleep
+                    puls      y
+                    lbra      _osret
+sleep_badaddr
+                    puls      y
+                    ldb       #210      ; E$BPAddr
+                    lbra      _oserr
 
                     endsect   ;         end code section

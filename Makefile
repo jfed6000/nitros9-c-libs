@@ -45,7 +45,7 @@ unittest-run: libs
 # Headless MAME settings for test-ci. Requires `mame` (coco3 build) and `os9` on
 # PATH -- i.e. run inside the jamieleecho/coco-dev image -- and MAME_ROMPATH set
 # to a directory with a coco3 romset (coco3.rom plus a disk controller rom).
-CI_DISK        := recipes/coco3/l2_coco3_cmoc_os9.dsk
+CI_GFX_DISK    := recipes/coco3/l2_coco3_graphics_tests.dsk
 CI_UNIT_DISK   := recipes/coco3/l2_coco3_unit_tests.dsk
 CI_BUDGET      ?= 120
 CI_BUDGET_SLOW ?= 600
@@ -77,10 +77,12 @@ GFX_JOBS         ?= 16
 # a scenario.lua. Enables `make graphics-test-<name>` for each.
 GFX_SCENARIOS    := $(notdir $(patsubst %/,%,$(dir $(wildcard $(GFX_SCENARIOS_DIR)/*/scenario.lua))))
 
-# Build the recipe disk only if missing (skips when running in a container
-# that doesn't have the nitros9 sources alongside cmoc_os9).
+# Build a graphics-only fixture when missing, leaving room for fonts and
+# scenario output instead of filling the disk with unrelated tests/utilities.
 gfx-have-disk:
-	@test -f $(CI_DISK) || $(MAKE) dsk
+	@test -f $(CI_GFX_DISK) || $(MAKE) -C recipes/coco3 \
+	  DSKIMAGE=$(notdir $(CI_GFX_DISK)) \
+	  CMOC_OS9_TESTS= CMOC_OS9_UTILITIES= CMOC_OS9_PACKAGES=
 
 # Run all graphics-test scenarios in parallel (GFX_JOBS at a time) and gate
 # on any mismatch. Each scenario's output is captured to a per-scenario log
@@ -94,7 +96,7 @@ graphics-test: gfx-have-disk
 	@test -n "$(MAME_ROMPATH)" || { echo "ERROR: set MAME_ROMPATH to a dir with a coco3 romset"; exit 2; }
 	@base="$${GFX_RESULTS_DIR:-$$(mktemp -d "$${TMPDIR:-/tmp}/gxtest.XXXXXX")}"; \
 	mkdir -p "$$base"; \
-	export DISK_SRC="$(CI_DISK)" \
+	export DISK_SRC="$(CI_GFX_DISK)" \
 	       ROMPATH="$(MAME_ROMPATH)" \
 	       BUDGET="$(GFX_BUDGET)" \
 	       GFX_BASE="$$base" \
@@ -116,7 +118,7 @@ graphics-test: gfx-have-disk
 # Run a single graphics-test scenario by name (e.g. `make graphics-test-wintest`)
 graphics-test-%: gfx-have-disk
 	@test -n "$(MAME_ROMPATH)" || { echo "ERROR: set MAME_ROMPATH to a dir with a coco3 romset"; exit 2; }
-	DISK_SRC=$(CI_DISK) ROMPATH=$(MAME_ROMPATH) BUDGET=$(GFX_BUDGET) \
+	DISK_SRC=$(CI_GFX_DISK) ROMPATH=$(MAME_ROMPATH) BUDGET=$(GFX_BUDGET) \
 	  SCENARIO_DIR=$(GFX_SCENARIOS_DIR)/$* bash $(GFX_RUNNER)
 
 # Bless captured actuals as goldens (use CONFIRM=1 to avoid accidental updates)
@@ -129,7 +131,7 @@ graphics-update-%: gfx-have-disk
 	@test "$(CONFIRM)" = "1" || { echo "Refusing to overwrite goldens without CONFIRM=1"; exit 2; }
 	@test -n "$(MAME_ROMPATH)" || { echo "ERROR: set MAME_ROMPATH to a dir with a coco3 romset"; exit 2; }
 	@d=$$(mktemp -d); \
-	DISK_SRC=$(CI_DISK) ROMPATH=$(MAME_ROMPATH) BUDGET=$(GFX_BUDGET) \
+	DISK_SRC=$(CI_GFX_DISK) ROMPATH=$(MAME_ROMPATH) BUDGET=$(GFX_BUDGET) \
 	  SCENARIO_DIR=$(GFX_SCENARIOS_DIR)/$* RESULTS_DIR=$$d \
 	  bash $(GFX_RUNNER) || true; \
 	mkdir -p $(GFX_SCENARIOS_DIR)/$*/goldens; \

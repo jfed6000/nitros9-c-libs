@@ -23,6 +23,95 @@ static void result(const char *name, int rc, int expect_error)
 #define GOOD(name, call) do { errno = 0x1234; result(name, (call), 0); } while (0)
 #define BADPATH(name, call) do { errno = 0x1234; result(name, (call), E$BPNum); } while (0)
 #define BAD(name, call) do { errno = 0x1234; result(name, (call), -1); } while (0)
+/* Read process bytes zero and one through a runtime address so LLVM does
+ * not fold the target-specific probe as a constant null dereference. */
+static volatile unsigned zero_address;
+
+static void guards(path_id path)
+{
+    char data[8], name[34];
+    unsigned char low[2];
+    volatile unsigned char *zero;
+    int n, value, i;
+    long end;
+
+    zero = (volatile unsigned char *)zero_address;
+    low[0] = zero[0];
+    low[1] = zero[1];
+    memset(data, 0x55, sizeof(data));
+    errno = 0x1234;
+    result("sleep NULL", _os9_sleep(0), E$BPAddr);
+    errno = 0x1234;
+    result("syscall NULL", _os_syscall(F$ID, 0), E$BPAddr);
+    errno = 0x1234;
+    result("devnm NULL", _os_gs_devnm(path, 0), E$BPAddr);
+    errno = 0x1234;
+    result("read count NULL", _os_read(path, data, 0), E$BPAddr);
+    errno = 0x1234;
+    result("write count NULL", _os_write(path, data, 0), E$BPAddr);
+    errno = 0x1234;
+    result("readln count NULL", _os_readln(path, data, 0), E$BPAddr);
+    errno = 0x1234;
+    result("writeln count NULL", _os_writeln(path, data, 0), E$BPAddr);
+    n = -1;
+    errno = 0x1234;
+    result("read negative", _os_read(path, data, &n), E$BPAddr);
+    result("read count unchanged", n == -1 ? 0 : 1, 0);
+    errno = 0x1234;
+    result("write negative", _os_write(path, data, &n), E$BPAddr);
+    result("write count unchanged", n == -1 ? 0 : 1, 0);
+    n = 1;
+    errno = 0x1234;
+    result("read buffer NULL", _os_read(path, 0, &n), E$BPAddr);
+    result("read NULL count unchanged", n == 1 ? 0 : 1, 0);
+    errno = 0x1234;
+    result("write buffer NULL", _os_write(path, 0, &n), E$BPAddr);
+    result("write NULL count unchanged", n == 1 ? 0 : 1, 0);
+    errno = 0x1234;
+    result("readln buffer NULL", _os_readln(path, 0, &n), E$BPAddr);
+    result("readln NULL count unchanged", n == 1 ? 0 : 1, 0);
+    errno = 0x1234;
+    result("writeln buffer NULL", _os_writeln(path, 0, &n), E$BPAddr);
+    result("writeln NULL count unchanged", n == 1 ? 0 : 1, 0);
+    n = 0;
+    GOOD("read zero NULL", _os_read(255, 0, &n));
+    GOOD("write zero NULL", _os_write(255, 0, &n));
+    GOOD("readln zero NULL", _os_readln(255, 0, &n));
+    GOOD("writeln zero NULL", _os_writeln(255, 0, &n));
+    result("zero count unchanged", n, 0);
+    n = -1;
+    errno = 0x1234;
+    result("readln negative", _os_readln(path, data, &n), E$BPAddr);
+    errno = 0x1234;
+    result("writeln negative", _os_writeln(path, data, &n), E$BPAddr);
+    for (i = 0; i < sizeof(data); ++i)
+        result("rejected buffer untouched", data[i] == 0x55 ? 0 : 1, 0);
+
+    GOOD("EOF initial seek", _os_seek(path, 0));
+    value = 123;
+    GOOD("EOF false", _os_gs_eof(path, &value));
+    result("EOF false value", value, 0);
+    GOOD("EOF optional false", _os_gs_eof(path, 0));
+    GOOD("EOF size", _os_gs_size(path, &end));
+    GOOD("EOF final seek", _os_seek(path, end));
+    GOOD("EOF true", _os_gs_eof(path, &value));
+    result("EOF true value", value == -1 ? 0 : 1, 0);
+    GOOD("EOF optional true", _os_gs_eof(path, 0));
+    BADPATH("EOF optional bad path", _os_gs_eof(255, 0));
+    GOOD("EOF restore position", _os_seek(path, 0));
+    result("address zero untouched", zero[0] == low[0] && zero[1] == low[1] ? 0 : 1, 0);
+
+    memset(name, 0x55, sizeof(name));
+    BADPATH("device name bad path", _os_gs_devnm(255, name + 1));
+    for (i = 0; i < sizeof(name); ++i)
+        result("failed device name untouched", name[i] == 0x55 ? 0 : 1, 0);
+    GOOD("device name bounded", _os_gs_devnm(path, name + 1));
+    result("device name guards", name[0] == 0x55 && name[33] == 0x55 ? 0 : 1, 0);
+    for (i = 1; i <= 32 && name[i] != 0; ++i)
+        ;
+    result("device name terminator", i <= 32 ? 0 : 1, 0);
+}
+
 int main(void)
 {
     int count, value, width, height, pid, uid;
@@ -83,6 +172,7 @@ int main(void)
     GOOD("_os_open", _os_open("startup", 1, &path));
     GOOD("_os_gs_size", _os_gs_size(path, &pos));
     GOOD("_os_gs_pos", _os_gs_pos(path, &pos));
+    guards(path);
     GOOD("_os_gs_popt", _os_gs_popt(path, buffer));
     GOOD("_os_ss_popt", _os_ss_popt(path, buffer));
     count = sizeof(buffer); GOOD("_os_gs_fd", _os_gs_fd(path, buffer, &count));

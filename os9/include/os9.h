@@ -190,6 +190,9 @@ extern int errno;
 int _os_open(const char *, int, int *);
 int _os_close(int);
 int _os_makdir(const char *, int);
+/* Transfer count is required and signed 16-bit (0..32767). NULL count,
+ * negative count, or NULL buffer with nonzero count returns E$BPAddr without
+ * changing errno/count/buffer or issuing I/O. Zero count permits NULL buffer. */
 int _os_read(int, void *, int *);
 int _os_readln(int, void *, int *);
 int _os_write(int, const void *, int *);

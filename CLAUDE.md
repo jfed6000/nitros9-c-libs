@@ -52,8 +52,9 @@ make graphics-update-wintest CONFIRM=1 MAME_ROMPATH=/roms
 `make dsk` rebuilds the recipe disk and needs the **NitrOS-9 source tree**
 mounted as a sibling at `/src/nitros9`. The recipe disk
 (`recipes/coco3/l2_coco3_cmoc_os9.dsk`) is **git-ignored, not committed** --
-it's built on demand. `gfx-have-disk` runs `make dsk` only when the disk is
-missing, so the graphics-test targets build it once and reuse it. Running the
+it's built on demand. Graphics tests use a separate graphics-only image,
+`recipes/coco3/l2_coco3_graphics_tests.dsk`, leaving room for fonts and output.
+`gfx-have-disk` builds that fixture only when missing and reuses it. Running the
 graphics tests therefore needs the sibling NitrOS-9 tree at least once (to
 build the disk); `coco-dev` provides it. There is no committed fallback disk.
 
@@ -253,7 +254,7 @@ refactor.
   `jamieleecho/coco-dev` before treating it as a harness bug.
 
 - **`make graphics-test-*` won't rebuild the disk** if
-  `recipes/coco3/l2_coco3_cmoc_os9.dsk` already exists (`gfx-have-disk`
+  `recipes/coco3/l2_coco3_graphics_tests.dsk` already exists (`gfx-have-disk`
   helper). The disk is built once (needs the sibling `nitros9` tree) and
   then reused across scenarios; it is not committed.
 
@@ -450,3 +451,10 @@ Generated OS-call sources and manifests use explicit UTF-8/LF. Source-manifest
 keys use POSIX separators on every host; `.gitattributes` fixes hashed inputs
 to LF. Keep the notice repository-scoped and preserve the distinction between
 known license terms and unresolved inherited units.
+
+Native argument guards live in the canonical assembly bodies. Sleep/syscall
+require pointers; transfers require a nonnegative signed 16-bit count, permit
+NULL data only at zero count, and never issue I/O for zero bytes. Rejected
+arguments return E$BPAddr without errno or output writes. EOF output is optional;
+device-name conversion fits 31 characters plus NUL in 32 bytes. The shared
+`oscontracttest` exercises these contracts with CMOC, C3 and LLVM.

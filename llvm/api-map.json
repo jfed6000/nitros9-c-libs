@@ -67,7 +67,8 @@
   "_os9_sleep": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os9_sleep"
+    "symbol": "cmoc_os9_sleep",
+    "contract": "NULL ticks returns E$BPAddr without sleeping; errno unchanged"
   },
   "_os_asetuid": {
     "header": "include/os.h",
@@ -122,12 +123,14 @@
   "_os_gs_devnm": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_gs_devnm"
+    "symbol": "cmoc_os_gs_devnm",
+    "contract": "required 32-byte output; max 31 characters plus NUL; stop at NUL/high bit; NULL returns E$BPAddr; errno unchanged"
   },
   "_os_gs_eof": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_gs_eof"
+    "symbol": "cmoc_os_gs_eof",
+    "contract": "output optional; NULL never written; zero before EOF, -1 at EOF; errno unchanged"
   },
   "_os_gs_fd": {
     "header": "include/os.h",
@@ -187,12 +190,14 @@
   "_os_read": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_read"
+    "symbol": "cmoc_os_read",
+    "contract": "required signed 16-bit count 0..32767; NULL count, negative count or NULL nonzero buffer returns E$BPAddr unchanged; zero count permits NULL buffer and skips I/O; errno unchanged"
   },
   "_os_readln": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_readln"
+    "symbol": "cmoc_os_readln",
+    "contract": "required signed 16-bit count 0..32767; NULL count, negative count or NULL nonzero buffer returns E$BPAddr unchanged; zero count permits NULL buffer and skips I/O; errno unchanged"
   },
   "_os_seek": {
     "header": "include/os.h",
@@ -262,7 +267,8 @@
   "_os_syscall": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_syscall"
+    "symbol": "cmoc_os_syscall",
+    "contract": "NULL registers returns E$BPAddr without executing the service; errno unchanged"
   },
   "_os_wait": {
     "header": "include/os.h",
@@ -272,12 +278,14 @@
   "_os_write": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_write"
+    "symbol": "cmoc_os_write",
+    "contract": "required signed 16-bit count 0..32767; NULL count, negative count or NULL nonzero buffer returns E$BPAddr unchanged; zero count permits NULL buffer and skips I/O; errno unchanged"
   },
   "_os_writeln": {
     "header": "include/os.h",
     "provider": "compat",
-    "symbol": "cmoc_os_writeln"
+    "symbol": "cmoc_os_writeln",
+    "contract": "required signed 16-bit count 0..32767; NULL count, negative count or NULL nonzero buffer returns E$BPAddr unchanged; zero count permits NULL buffer and skips I/O; errno unchanged"
   },
   "_prgname": {
     "header": "include/stdio.h",

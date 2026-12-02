@@ -55,6 +55,7 @@ typedef struct os_time _os_time;
  * @param ticks Address of the variable containing the number of ticks to sleep.
  * This is an in/out parameter. The value of the variable must be set to the number of
  * ticks to sleep. Upon return, the number of ticks left is placed in that same location.
+ * A NULL pointer returns E$BPAddr without sleeping or changing errno.
  * @return 0 if successful, otherwise the error code.
  */
 error_code _os9_sleep(int *ticks);
@@ -70,8 +71,9 @@ typedef struct _registers_6809 {
 /**
  * @brief Perform a system call.
  *
- * @param callcode 
- * @param registers Address of the structure containing the 6809 registers. 
+ * @param callcode
+ * @param registers Required address of the register structure; NULL returns
+ * E$BPAddr without executing the service or changing errno.
  * @return 0 if successful, otherwise the error code.
  */
 error_code _os_syscall(int callcode, registers_6809 *registers);
@@ -111,7 +113,10 @@ error_code _os_close(int mode);
  *
  * @param path Source path descriptor.
  * @param data Destination buffer.
- * @param count On entry, requested byte count; on return, bytes actually read.
+ * @param count Required pointer to a signed 16-bit count (0..32767).
+ * NULL count, negative count, or NULL data with a nonzero count returns
+ * E$BPAddr without I/O or changing count/data/errno. Zero count succeeds
+ * without I/O and permits NULL data. On success, receives bytes actually read.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_read(path_id path, void *data, int *count);
@@ -121,7 +126,10 @@ error_code _os_read(path_id path, void *data, int *count);
  *
  * @param path Source path descriptor.
  * @param data Destination buffer.
- * @param count On entry, requested byte count; on return, bytes actually read.
+ * @param count Required pointer to a signed 16-bit count (0..32767).
+ * NULL count, negative count, or NULL data with a nonzero count returns
+ * E$BPAddr without I/O or changing count/data/errno. Zero count succeeds
+ * without I/O and permits NULL data. On success, receives bytes actually read.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_readln(path_id path, void *data, int *count);
@@ -131,7 +139,10 @@ error_code _os_readln(path_id path, void *data, int *count);
  *
  * @param path Destination path descriptor.
  * @param data Source buffer.
- * @param count On entry, requested byte count; on return, bytes actually written.
+ * @param count Required pointer to a signed 16-bit count (0..32767).
+ * NULL count, negative count, or NULL data with a nonzero count returns
+ * E$BPAddr without I/O or changing count/data/errno. Zero count succeeds
+ * without I/O and permits NULL data. On success, receives bytes actually written.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_write(path_id path, const void *data, int *count);
@@ -141,7 +152,10 @@ error_code _os_write(path_id path, const void *data, int *count);
  *
  * @param path Destination path descriptor.
  * @param data Source buffer.
- * @param count On entry, requested byte count; on return, bytes actually written.
+ * @param count Required pointer to a signed 16-bit count (0..32767).
+ * NULL count, negative count, or NULL data with a nonzero count returns
+ * E$BPAddr without I/O or changing count/data/errno. Zero count succeeds
+ * without I/O and permits NULL data. On success, receives bytes actually written.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_writeln(path_id path, const void *data, int *count);
@@ -252,7 +266,8 @@ error_code _os_gs_ready(path_id path, int *value);
  * @brief Read the end-of-file state reported by `SS_EOF`.
  *
  * @param path Open path descriptor.
- * @param value Receives the EOF state.
+ * @param value Optional output: zero before EOF, -1 at EOF. NULL only queries
+ * status and never writes through address zero. Other kernel errors propagate.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_gs_eof(path_id path, int *value);
@@ -270,7 +285,9 @@ error_code _os_gs_popt(path_id path, void *opts);
  * @brief Read the device name associated with a path.
  *
  * @param path Open path descriptor.
- * @param name Receives the device name string.
+ * @param name Required 32-byte buffer. Conversion stops at NUL or the
+ * high-bit terminator and reserves the last byte for NUL (31 characters max).
+ * NULL returns E$BPAddr without issuing GetStat.
  * @return `0` on success, otherwise an OS-9 error code.
  */
 error_code _os_gs_devnm(path_id path, char *name);
