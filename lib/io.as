@@ -84,10 +84,16 @@ stk_os_read_ret     equ       2         ; caller return address after pshs y
 stk_os_read_path_byte equ       5         ; low byte of path number argument
 stk_os_read_buffer  equ       6         ; destination buffer pointer
 stk_os_read_countp  equ       8         ; caller pointer to requested/actual byte count
-                    pshs      y         ; preserve Y while staging count pointer
-                    lda       stk_os_read_path_byte,s ; load path number
-                    ldx       stk_os_read_buffer,s ; load destination buffer pointer
-                    ldy       [stk_os_read_countp,s] ; load requested byte count from caller pointer
+                    pshs      y         ; preserve Y while validating the transfer
+                    ldy       stk_os_read_countp,s ; count pointer is required
+                    lbeq      io_badaddr
+                    ldy       ,y        ; signed 16-bit requested count
+                    cmpy      #0
+                    lbmi      io_badaddr ; negative counts are not transfers
+                    lbeq      io_zero   ; NULL buffer is allowed for zero bytes
+                    ldx       stk_os_read_buffer,s
+                    lbeq      io_badaddr ; nonzero transfer requires a buffer
+                    lda       stk_os_read_path_byte,s
                     os9       I_Read    ; read bytes from the path
 afterread
                     bcc       savecount ; continue if the read succeeded
@@ -109,10 +115,16 @@ stk_os_readln_ret   equ       2         ; caller return address after pshs y
 stk_os_readln_path_byte equ       5         ; low byte of path number argument
 stk_os_readln_buffer equ       6         ; destination buffer pointer
 stk_os_readln_countp equ       8         ; caller pointer to requested/actual byte count
-                    pshs      y         ; preserve Y while staging count pointer
-                    lda       stk_os_readln_path_byte,s ; load path number
-                    ldx       stk_os_readln_buffer,s ; load destination buffer pointer
-                    ldy       [stk_os_readln_countp,s] ; load requested byte count from caller pointer
+                    pshs      y         ; preserve Y while validating the transfer
+                    ldy       stk_os_readln_countp,s ; count pointer is required
+                    lbeq      io_badaddr
+                    ldy       ,y        ; signed 16-bit requested count
+                    cmpy      #0
+                    lbmi      io_badaddr ; negative counts are not transfers
+                    lbeq      io_zero   ; NULL buffer is allowed for zero bytes
+                    ldx       stk_os_readln_buffer,s
+                    lbeq      io_badaddr ; nonzero transfer requires a buffer
+                    lda       stk_os_readln_path_byte,s
                     os9       I_ReadLn  ; read one line from the path
                     bra       afterread ; share the count/error handling path
 
@@ -122,11 +134,16 @@ stk_os_write_ret    equ       2         ; caller return address after pshs y
 stk_os_write_path_byte equ       5         ; low byte of path number argument
 stk_os_write_buffer equ       6         ; source buffer pointer
 stk_os_write_countp equ       8         ; caller pointer to requested/actual byte count
-                    pshs      y         ; preserve Y while using it as the count register
-                    ldy       [stk_os_write_countp,s] ; load requested byte count from caller pointer
-                    beq       writeex   ; treat zero-length write as immediate success
-                    lda       stk_os_write_path_byte,s ; load path number
-                    ldx       stk_os_write_buffer,s ; load source buffer pointer
+                    pshs      y         ; preserve Y while validating the transfer
+                    ldy       stk_os_write_countp,s ; count pointer is required
+                    lbeq      io_badaddr
+                    ldy       ,y        ; signed 16-bit requested count
+                    cmpy      #0
+                    lbmi      io_badaddr ; negative counts are not transfers
+                    lbeq      io_zero   ; NULL buffer is allowed for zero bytes
+                    ldx       stk_os_write_buffer,s
+                    lbeq      io_badaddr ; nonzero transfer requires a buffer
+                    lda       stk_os_write_path_byte,s
                     os9       I_Write   ; write bytes to the path
 write_status_check  bcc       store_writeex ; continue if the write succeeded
                     puls      y         ; restore caller's Y before error return
@@ -143,13 +160,26 @@ stk_os_writeln_ret  equ       2         ; caller return address after pshs y
 stk_os_writeln_path_byte equ       5         ; low byte of path number argument
 stk_os_writeln_buffer equ       6         ; source buffer pointer
 stk_os_writeln_countp equ       8         ; caller pointer to requested/actual byte count
-                    pshs      y         ; preserve Y while using it as the count register
-                    ldy       [stk_os_writeln_countp,s] ; load requested byte count from caller pointer
-                    beq       writeex   ; treat zero-length write as immediate success
-                    lda       stk_os_writeln_path_byte,s ; load path number
-                    ldx       stk_os_writeln_buffer,s ; load source buffer pointer
+                    pshs      y         ; preserve Y while validating the transfer
+                    ldy       stk_os_writeln_countp,s ; count pointer is required
+                    lbeq      io_badaddr
+                    ldy       ,y        ; signed 16-bit requested count
+                    cmpy      #0
+                    lbmi      io_badaddr ; negative counts are not transfers
+                    lbeq      io_zero   ; NULL buffer is allowed for zero bytes
+                    ldx       stk_os_writeln_buffer,s
+                    lbeq      io_badaddr ; nonzero transfer requires a buffer
+                    lda       stk_os_writeln_path_byte,s
                     os9       I_WritLn  ; write bytes followed by line termination
                     bra       write_status_check ; share the count/error handling path
+
+io_badaddr
+                    ldb       #210      ; E$BPAddr, before any kernel/buffer access
+                    puls      y
+                    lbra      _oserr
+io_zero
+                    puls      y
+                    lbra      _osok
 
 __os_seek:
 stk_os_seek_ret equ 0

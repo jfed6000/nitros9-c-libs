@@ -450,3 +450,10 @@ Generated OS-call sources and manifests use explicit UTF-8/LF. Source-manifest
 keys use POSIX separators on every host; `.gitattributes` fixes hashed inputs
 to LF. Keep the notice repository-scoped and preserve the distinction between
 known license terms and unresolved inherited units.
+
+Native argument guards live in the canonical assembly bodies. Sleep/syscall
+require pointers; transfers require a nonnegative signed 16-bit count, permit
+NULL data only at zero count, and never issue I/O for zero bytes. Rejected
+arguments return E$BPAddr without errno or output writes. EOF output is optional;
+device-name conversion fits 31 characters plus NUL in 32 bytes. The shared
+`oscontracttest` exercises these contracts with CMOC, C3 and LLVM.

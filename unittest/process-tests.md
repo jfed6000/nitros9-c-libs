@@ -73,3 +73,10 @@ path-image ownership, and shared file-position coverage.
 
 See [file and directory contracts](file-tests.md) for RBF access modes,
 permission changes, seek/EOF, directory changes, and error/output coverage.
+
+`oscontracttest` also checks issue #53's native argument contracts: NULL
+sleep/register pointers, invalid transfer pointers/counts, NULL zero-count
+I/O (including line I/O), optional EOF output before/at EOF, unchanged process
+bytes zero/one, unchanged rejected buffers/counts, and a 32-byte device-name
+buffer bracketed by canaries. Every direct result check preserves an errno
+sentinel. The same source runs in CMOC unit CI and C3/LLVM contract CI.

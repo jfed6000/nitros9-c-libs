@@ -10,6 +10,9 @@ stk_os_syscall_ret  equ       0         ; caller return address
 stk_os_syscall_code equ       2         ; OS-9 call code argument
 stk_os_syscall_regs equ       4         ; register block pointer argument
                     pshs      dp,y,u    ; preserve DP, Y and U while staging the call
+                    ldu       stk_os_syscall_regs+5,s ; validate before building/executing stub
+                    cmpu      #0
+                    beq       syscall_badaddr
                     lda       stk_os_syscall_code+6,s ; load low byte of requested OS-9 call code
                     ldb       #$39      ; build trailing RTS opcode for stub frame
                     pshs      d         ; push call code and RTS byte onto the stack
@@ -33,5 +36,10 @@ stk_os_syscall_regs equ       4         ; register block pointer argument
                     bita      #1        ; test carry flag from returned condition codes
                     lbeq      _osret    ; branch if the system call succeeded
                     lbra      _oserr    ; dispatch carry-set failures through errno path
+
+syscall_badaddr
+                    puls      dp,y,u
+                    ldb       #210      ; E$BPAddr
+                    lbra      _oserr
 
                     endsect   ;         end code section

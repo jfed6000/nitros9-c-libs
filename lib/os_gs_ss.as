@@ -2,6 +2,10 @@
 
                     use       ../include/os9.d ; shared OS-9 service constants
 
+_osok               EXTERNAL  ; unconditional success after local validation
+
+_oserr              EXTERNAL  ; return validation and kernel errors unchanged
+
                     section   code      ; begin code section
 
 __os_gs_size        EXPORT    ;         export modern size wrapper
@@ -73,20 +77,23 @@ stk_os_gs_eof_value equ       4         ; destination int pointer
                     ldb       #SS_EOF   ; request end-of-file status
                     lda       stk_os_gs_eof_path_byte+2,s ; pass path descriptor in A
                     os9       I_GetStt  ; ask OS-9 whether the path is at EOF
-                    ldy       stk_os_gs_eof_value+2,s ; load destination int pointer
-                    bcs       GSEof_01  ; EOF is reported through the carry/error path
-                    clra                ; non-EOF becomes a zero C int result
-                    clrb                ; non-EOF becomes a zero C int result
-                    std       ,y        ; store EOF state for the caller
-                    puls      y         ; restore preserved register
-                    lbra      _osret    ; return error_code status
-GSEof_01            cmpb      #E_EOF    ; treat OS-9 EOF as a successful state query
-                    bne       GSWord_02 ; preserve other errors as true failures
-                    ldd       #-1       ; report EOF through the output value
-                    std       ,y        ; store EOF state for the caller
-                    andcc     #$fe      ; clear carry so _osret reports success
-                    puls      y         ; restore preserved register
-                    lbra      _osret    ; return error_code status
+                    bcs       GSEof_01
+                    ldy       stk_os_gs_eof_value+2,s
+                    beq       GSEof_ok  ; optional output may be NULL
+                    clra
+                    clrb
+                    std       ,y
+GSEof_ok            puls      y
+                    lbra      _osok
+GSEof_01            cmpb      #E_EOF
+                    beq       GSEof_true
+                    puls      y
+                    lbra      _oserr    ; preserve any non-EOF kernel error
+GSEof_true          ldy       stk_os_gs_eof_value+2,s
+                    beq       GSEof_ok
+                    ldd       #-1
+                    std       ,y
+                    bra       GSEof_ok
 
 __os_gs_popt:
 stk_os_gs_popt_ret  equ       0         ; caller return address
@@ -100,17 +107,28 @@ stk_os_gs_devnm_ret equ       0         ; caller return address
 stk_os_gs_devnm_path equ       2         ; path descriptor argument
 stk_os_gs_devnm_path_byte equ       3         ; low byte passed to OS-9 in A
 stk_os_gs_devnm_name equ       4         ; destination device-name buffer
-                    ldb       #SS_DevNm ; request device name string
-                    ldx       stk_os_gs_devnm_name,s ; load destination buffer pointer
-                    lda       stk_os_gs_devnm_path_byte,s ; pass path descriptor in A
-                    os9       I_GetStt  ; read high-bit-terminated device name
-                    bcs       GSDev_02  ; return without touching buffer on error
-GSDev_01            lda       ,x+       ; scan returned name until high-bit terminator
-                    bpl       GSDev_01  ; continue until terminator byte is found
-                    anda      #$7f      ; strip the high-bit terminator marker
-                    sta       -1,x      ; write back the final character
-                    clr       ,x        ; append C string terminator
-GSDev_02            lbra      _osret    ; return error_code status
+                    ldx       stk_os_gs_devnm_name,s
+                    beq       GSDev_badaddr
+                    ldb       #SS_DevNm
+                    lda       stk_os_gs_devnm_path_byte,s
+                    os9       I_GetStt
+                    bcs       GSDev_02
+                    ldb       #31       ; reserve byte 32 for the C terminator
+GSDev_01            lda       ,x
+                    beq       GSDev_ok  ; NUL-terminated drivers need no scanning
+                    bmi       GSDev_last
+                    leax      1,x
+                    decb
+                    bne       GSDev_01
+                    clr       ,x        ; bound output to a 32-byte buffer
+                    lbra      _osok
+GSDev_last          anda      #$7f
+                    sta       ,x+
+                    clr       ,x
+GSDev_ok            lbra      _osok
+GSDev_badaddr       ldb       #210      ; E$BPAddr
+                    lbra      _oserr
+GSDev_02            lbra      _oserr
 
 __os_gs_fd:
 stk_os_gs_fd_ret    equ       0         ; caller return address
