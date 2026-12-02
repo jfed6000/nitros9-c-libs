@@ -148,3 +148,9 @@ Scenarios may provide `check.sh` for post-emulator checks. The runner exports
 `GXTEST_RESULTS` (including the private `disk.dsk` and captured `actual/` PNGs)
 and a unique `GXTEST_RUN_TOKEN`; a nonzero check status fails the scenario.
 Lua assertions also fail the runner even when earlier snapshots were captured.
+
+Graphics targets build `recipes/coco3/l2_coco3_graphics_tests.dsk` when it is
+missing. This fixture includes the normal kernel/fonts and graphics programs,
+with unit tests, utilities and packages omitted so their growth cannot fill
+the disk before fonts/startup are copied. Remove that generated image to
+force a rebuild after library or program changes.
