@@ -440,3 +440,13 @@ Keep `os9/SIZE-COMPARISON.md` current when reporting those module sizes.
 `make -C llvm` now also needs lwasm (`LWASM` override). Its host test target
 uses the selector tests instead of the removed C syscall-marshalling mock.
 Raw create reports E$CEF; overwrite/truncate belongs in Unix creat/create.
+
+The shared OS-call selector supports native Windows Python: use `PurePath.as_posix()`
+when passing path arguments to LWASM (its include scanner splits on `/`).
+Canonical `os9.h` documents both the errno-free ABI 2 calls and the public
+inline-assembly escape hatches; neither changes errno implicitly.
+
+Generated OS-call sources and manifests use explicit UTF-8/LF. Source-manifest
+keys use POSIX separators on every host; `.gitattributes` fixes hashed inputs
+to LF. Keep the notice repository-scoped and preserve the distinction between
+known license terms and unresolved inherited units.

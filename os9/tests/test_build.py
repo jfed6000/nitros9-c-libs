@@ -1,14 +1,46 @@
 """Check native assembly selection, aliases, and error/data relocation."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+import json
+import tempfile
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'os9'))
-from build import generate, select_llvm_inputs
+from build import generate, select_llvm_inputs, run, write_manifest
+from unittest.mock import patch
 
 
 class AssemblySelectionTests(unittest.TestCase):
+    def test_native_windows_paths_keep_drive_and_include_separators(self):
+        with patch('build.subprocess.check_output', return_value=b'ok') as execute:
+            self.assertEqual(run([r'C:\tools\lwasm.exe', '-P',
+                                  PureWindowsPath(r'D:\source tree\lib\io.as')]), b'ok')
+        execute.assert_called_once_with([r'C:\tools\lwasm.exe', '-P',
+                                         'D:/source tree/lib/io.as'])
+
+    def test_manifest_is_identical_for_windows_and_posix_sources(self):
+        payload = b'/* source */\n'
+
+        class WindowsSource(PureWindowsPath):
+            def read_bytes(self):
+                return payload
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'lib').mkdir()
+            source = root / 'lib/io.as'
+            source.write_bytes(payload)
+            posix = root / 'posix.json'
+            windows = root / 'windows.json'
+            write_manifest(posix, [source], 'revision', root)
+            write_manifest(windows, [WindowsSource('D:/source tree/lib/io.as')],
+                           'revision', PureWindowsPath('D:/source tree'))
+            self.assertEqual(posix.read_bytes(), windows.read_bytes())
+            self.assertNotIn(b'\r', windows.read_bytes())
+            self.assertEqual(list(json.loads(windows.read_bytes())['source_sha256']),
+                             ['lib/io.as'])
+
     def test_pointer_argument_has_no_bridge_or_redundant_moves(self):
         text = ''' section code
 __os_getime EXPORT

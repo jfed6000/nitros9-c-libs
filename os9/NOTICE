@@ -1,0 +1,30 @@
+Canonical OS-9 native calls from nitros9project/nitros9-c-libs
+https://github.com/nitros9project/nitros9-c-libs
+
+This notice records provenance; it does not grant or expand any license.
+The OS-call selector emits sources.json to identify the requested revision
+and source hashes used to build its runtime archive.
+
+lib/os9raw.as and os9/include/os9.h carry the SPDX identifier
+Apache-2.0 WITH LLVM-exception. The full license and exception text is in
+LICENSES/Apache-2.0-WITH-LLVM-exception.txt in this repository.
+
+The following inherited units have no identified license grant in the
+repository. Their terms remain UNRESOLVED; neither their presence on GitHub
+nor this notice establishes permission to redistribute them:
+
+  lib/io.as
+  lib/process.as
+  lib/mod.as
+  lib/os_gs_ss.as
+  lib/attr.as
+  lib/id.as
+  lib/time.as
+  lib/sleep.as
+  lib/stat.as
+  lib/syscall.as
+  lib/syscommon.as
+
+The repository describes its historical basis as the Kreider C library.
+It does not supply a copyright-holder license notice for the units above.
+No blanket Apache, public-domain or other license is asserted for them.

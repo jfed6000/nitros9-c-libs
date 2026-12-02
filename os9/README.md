@@ -98,3 +98,22 @@ python3 os9/tests/contracts.py --compiler c3 --c3 /path/to/nitros9-languages/c3 
 
 A base disk must include shell, utilpak1 (including mdir), PipeMan, and RBF.
 The workflow builds it with the normal recipe and no demo programs.
+
+Native Windows Python and LLVM are supported by the selector. Paths passed to
+LWASM use forward slashes (`D:/source tree/lib/io.as`), because LWASM 4.24's
+include-directory scanner does not split backslashes. No MSYS path conversion
+or shell command construction is used. Generated files use UTF-8 and LF;
+manifest keys use POSIX separators on every host. `.gitattributes` pins the
+hashed source inputs to LF even with Windows `core.autocrlf` enabled.
+
+ABI 2 native entries leave errno
+unchanged; standalone compiler-rt adapters store raw OS-9 codes, whereas
+picolibc's POSIX adapters map to its errno values.
+
+`OS9_SYSCALL` and
+`OS9_SYSCALL_BERR` remain public escape hatches; avoid overlapping B/D
+operands and preserve U in an assembly entry for services that use it.
+
+`os9/NOTICE` records the known Apache-2.0 WITH LLVM-exception notices and
+the eleven inherited assembly units whose license grants remain unresolved.
+It is provenance information, not a replacement license grant.
