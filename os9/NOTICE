@@ -2,12 +2,12 @@ Canonical OS-9 native calls from nitros9project/nitros9-c-libs
 https://github.com/nitros9project/nitros9-c-libs
 
 This notice records provenance; it does not grant or expand any license.
-The consuming bundle's nitros9-os-calls.json identifies the exact revision
+The OS-call selector emits sources.json to identify the requested revision
 and source hashes used to build its runtime archive.
 
 lib/os9raw.as and os9/include/os9.h carry the SPDX identifier
-Apache-2.0 WITH LLVM-exception. The LLVM license and exceptions are included
-in the toolchain's LICENSE-compiler-rt.TXT and LICENSE-llvm.TXT.
+Apache-2.0 WITH LLVM-exception. The full license and exception text is in
+LICENSES/Apache-2.0-WITH-LLVM-exception.txt in this repository.
 
 The following inherited units have no identified license grant in the
 repository. Their terms remain UNRESOLVED; neither their presence on GitHub

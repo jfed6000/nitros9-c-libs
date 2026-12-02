@@ -197,7 +197,6 @@ int _os_writeln(int, const void *, int *);
 int _os_getime(void *);
 
 /* Compatibility for callers explicitly translating a native error. */
-#define __os9_fail(code) (errno = (unsigned char)(code))
 
 /* The C runtime's view of the process, set up by the start-up code before
  * main(): the heap sbrk() hands out, and the program's own name (the

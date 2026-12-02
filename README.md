@@ -186,9 +186,6 @@ While passing parameters by reference may be a bit more typing, this is arguably
 The core library is already usable, but it is not yet a complete port of all
 historical Kreider and CGFX components.
 
-The shared LLVM OS-call selector passes forward-slashed native paths to tools,
-including Windows drive-letter paths; see `os9/README.md`.
-
 ## Building with LLVM
 
 The `llvm/` directory provides an LLVM-native compatibility library alongside

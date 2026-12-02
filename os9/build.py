@@ -31,6 +31,15 @@ def run(args, **kw):
                                     for x in args], **kw)
 
 
+def write_manifest(output, sources, revision, root=ROOT):
+    manifest = {'abi': 'LLVM MC6809: first word/pointer and int result in X; U data base',
+                'revision': revision,
+                'source_sha256': {p.relative_to(root).as_posix():
+                                  hashlib.sha256(p.read_bytes()).hexdigest()
+                                  for p in sources}}
+    output.write_bytes((json.dumps(manifest, indent=2) + '\n').encode('utf-8'))
+
+
 def select_llvm_inputs(text):
     """Remove the intermediate D move when the entry can consume X directly."""
     lines = text.splitlines()
@@ -152,7 +161,7 @@ def main():
         raw = run([a.lwasm, '-DNITROS9_LLVM=1', '-P', ROOT / 'lib' / (name + '.as')]).decode()
         for i, text in enumerate(generate(raw, name)):
             source = a.out / (name + '_' + str(i) + '.S')
-            source.write_text(text)
+            source.write_bytes(text.encode('utf-8'))
             obj = source.with_suffix('.o')
             run([a.clang, '--target=mc6809-unknown-os9', '-c', source, '-o', obj])
             objects.append(obj)
@@ -165,10 +174,7 @@ def main():
     sources += sorted((ROOT / 'include').glob('*.h'))
     sources += sorted((ROOT / 'include').glob('*.d'))
     sources += [ROOT / 'c3' / n for n in ('native_asm.py', 'native_sources.py', 'profiles.py', 'split_code.py')]
-    manifest = {'abi': 'LLVM MC6809: first word/pointer and int result in X; U data base',
-                'revision': a.revision,
-                'source_sha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}}
-    (a.out / 'sources.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    write_manifest(a.out / 'sources.json', sources, a.revision)
 
 
 if __name__ == '__main__':
