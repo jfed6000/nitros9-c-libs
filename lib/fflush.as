@@ -4,7 +4,6 @@ _flush              EXPORT    ;         export internal stdio flush helper
 _write          EXTERNAL  ;         low-level write wrapper
 _writeln        EXTERNAL  ;         low-level writeln wrapper
 _setbase            EXTERNAL  ;         stdio buffer initializer
-_ftell              EXTERNAL  ;         buffered current-position helper
 _lseek              EXTERNAL  ;         long seek helper
 _flacc              EXTERNAL  ;         shared long accumulator used as lseek return slot
 
@@ -66,18 +65,15 @@ flush_sync_existing
                     ldd       ,u        ; load current buffer pointer
                     cmpd      4,u       ; compare against buffer end pointer
                     beq       flush_pending_bytes ; no correction needed when buffer is already full
-                    clra                ; build zero offset for ftell/seek correction
-                    clrb                ; build zero offset for ftell/seek correction
-                    pshs      d         ; keep SEEK_SET-style whence 0 for the later _lseek call
-                    leax      _flacc,y  ; provide hidden long return slot for ftell
-                    pshs      x,u       ; stage hidden return slot and FILE pointer for ftell
-                    lbsr      _ftell    ; compute current buffered file position
-                    leas      4,s       ; discard staged hidden return slot and FILE pointer
-                    leax      _flacc,y  ; point X at the returned long value
-                    ldd       2,x       ; fetch low word of current file position
-                    pshs      d         ; stage low word for lseek
-                    ldd       ,x        ; fetch high word of current file position
-                    pshs      d         ; stage high word for lseek
+                    ldd       #1        ; SEEK_CUR: seek relative to the descriptor position
+                    pshs      d         ; stage whence for _lseek
+                    ldd       ,u        ; load current buffer pointer
+                    subd      4,u       ; minus buffer end: back over unread read-ahead bytes
+                    pshs      d         ; stage offset low word
+                    tfr       a,b       ; sign-extend the 16-bit offset:
+                    sex                 ; A = $00 or $FF
+                    tfr       a,b       ; D = offset high word
+                    pshs      d         ; stage offset high word
                     ldd       8,u       ; load underlying path number
                     pshs      d         ; stage path number for lseek
                     leax      _flacc,y  ; provide hidden long return slot for lseek
