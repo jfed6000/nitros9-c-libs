@@ -97,7 +97,7 @@ Subroutine_02       ldd       ,x        ; copy divisor high word into the work f
                     bpl       BranchTarget_03 ; leave divisor unchanged when already positive
                     leax      stk_ldiv_work_divisor_hi,s ; point X at divisor in work frame
                     lbsr      _lnegx    ; make divisor positive for unsigned core loop
-                    inc       stk_ldiv_work_sign,s ; flip quotient sign because divisor was negative
+                    com       stk_ldiv_work_sign,s ; flip quotient sign because divisor was negative
 BranchTarget_03     tst       stk_ldiv_work_dividend_hi,s ; test normalized dividend sign byte
                     bpl       BranchTarget_04 ; leave dividend unchanged when already positive
                     leax      stk_ldiv_work_dividend_hi,s ; point X at dividend in work frame
