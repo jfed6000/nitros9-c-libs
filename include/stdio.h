@@ -68,6 +68,14 @@ extern FILE _iob[_NFILE];
 int getc(FILE *stream);
 
 /**
+ * @brief Read the next character from a stream (the function form of getc).
+ *
+ * @param stream Stream to read from.
+ * @return The next character, or `EOF` on end-of-file or error.
+ */
+int fgetc(FILE *stream);
+
+/**
  * @brief Push a character back onto a stream.
  *
  * @param c Character to push back.
@@ -92,6 +100,15 @@ int getw(FILE *stream);
  * @return The character written, or `EOF` on failure.
  */
 int putc(int c, FILE *stream);
+
+/**
+ * @brief Write a character to a stream (the function form of putc).
+ *
+ * @param c Character to write.
+ * @param stream Destination stream.
+ * @return The character written, or `EOF` on failure.
+ */
+int fputc(int c, FILE *stream);
 
 /**
  * @brief Write a 16-bit word to a stream.
@@ -133,7 +150,6 @@ int putchar(int c);
 int feof(FILE *p);
 int fileno(FILE *p);
 
-#define fgetc      	getc
 #define putchar(c) 	putc(c,stdout)
 #define getchar()  	getc(stdin)
 #define ferror(p)  	((p)->_flag&_ERR)

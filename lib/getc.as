@@ -3,11 +3,13 @@
                     section   code      ; begin code section
 
 _getc               EXPORT    ;         export this symbol
+_fgetc              EXPORT    ;         C89 function form of getc, same code
 _ungetc             EXPORT    ;         export this symbol
 _getw               EXPORT    ;         export this symbol
 
 __iob               EXTERN    ;         import FILE table base
 
+_fgetc:
 _getc:
 stk_getc_saved_u    equ       0         ; saved U after entry prologue
 stk_getc_read_count equ       -2        ; temporary read count after I/O args are discarded
