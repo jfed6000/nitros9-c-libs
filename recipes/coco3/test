@@ -100,6 +100,8 @@ echo stringtest
 stringtest >>>-stringtest.out
 echo structcopytest
 structcopytest >>>-structcopytest.out
+echo readwritetest
+readwritetest >>>-readwritetest.out
 echo syscalltest
 syscalltest >>>-syscalltest.out
 echo systemtest
