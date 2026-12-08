@@ -28,10 +28,10 @@ __exit:
                     ELSE
                     use       ../include/os9.d ; shared OS-9 service constants
 
-* CMOC names C's exit() _exit and C's _exit() __exit. exit() closes every
-* stream first (__tidyup, C's _tidyup); _exit() ends the process at once,
-* as the C3 entry above does.
-_exit               EXPORT    ;         export exit(): close streams, then exit
+* CMOC names C's exit() _exit and C's _exit() __exit. exit() flushes every
+* stream first (__tidyup, C's _tidyup) and leaves closing the paths to
+* F$Exit; _exit() ends the process at once, as the C3 entry above does.
+_exit               EXPORT    ;         export exit(): flush streams, then exit
 __exit              EXPORT    ;         export _exit(): exit at once
 
 __tidyup            EXTERNAL  ;         stdio/runtime cleanup hook
@@ -39,7 +39,7 @@ __tidyup            EXTERNAL  ;         stdio/runtime cleanup hook
                     section   code      ; begin code section
 
 _exit:
-                    lbsr      __tidyup  ; flush and close runtime-managed resources
+                    lbsr      __tidyup  ; flush every stream that has output waiting
 __exit:
 stk_exit_ret        equ       0         ; caller return address, unused because F$Exit does not return
 stk_exit_status     equ       2         ; process exit status argument
