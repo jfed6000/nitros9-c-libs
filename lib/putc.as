@@ -1,4 +1,5 @@
 _putc               EXPORT    ;         export buffered/unbuffered character output
+_fputc              EXPORT    ;         C89 function form of putc, same code
 
 _write          EXTERNAL  ;         low-level write wrapper
 _writeln        EXTERNAL  ;         low-level writeln wrapper
@@ -12,6 +13,7 @@ _SCF                equ       $40       ; sequential character file-manager flag
 
                     section   code      ; begin code section
 
+_fputc:
 _putc:
 stk_putc_ret        equ       0         ; caller return address
 stk_putc_char       equ       2         ; character argument
