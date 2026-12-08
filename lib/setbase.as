@@ -9,6 +9,11 @@ _setbase            EXPORT    ;         export stdio buffer initializer
 
 _ibrk               EXTERNAL  ;         import internal heap allocator
 _getstat            EXTERNAL  ;         import GetStat wrapper
+                    IFNDEF NITROS9_C3
+__iob               EXTERNAL  ;         import FILE table
+_fflush             EXTERNAL  ;         import stream flush
+__exitfl            EXTERNAL  ;         import exit's flush hook (tidyup.as)
+                    ENDC
 
 BUFSIZ_C            equ       256       ; define constant as 256
 
@@ -42,17 +47,15 @@ L_setbase_merge
                     orb       FILE_FLAG+1,u ; merge device-class bit into low FILE flags
                     stb       FILE_FLAG+1,u ; save low FILE flags
 L_setbase_known
+                    IFNDEF NITROS9_C3
+                    leax      L_setbase_flushall,pcr ; exit() flushes the streams from now on
+                    stx       __exitfl,y ; (tidyup.as calls the loop through it)
+                    ENDC
                     lda       FILE_FLAG,u ; load high byte of FILE flags
                     ora       #_INIT_HIGH ; mark stream buffer state initialized
                     sta       FILE_FLAG,u ; save high byte of FILE flags
-                    ldd       FILE_FD,u ; load underlying path number
-                    cmpd      #1        ; compare D against immediate value 1
-                    bne       L_setbase_check ; keep normal buffering for non-stdout streams
-                    ldb       FILE_FLAG+1,u ; load low byte of FILE flags
-                    orb       #_UNBUF   ; keep stdout unbuffered
-                    stb       FILE_FLAG+1,u ; save low byte of FILE flags
 L_setbase_check
-                    ldb       FILE_FLAG+1,u ; reload low FILE flags (D held the path number)
+                    ldb       FILE_FLAG+1,u ; load low FILE flags
                     andb      #_BIGBUF+_UNBUF ; skip allocation if buffer mode is already selected
                     bne       L_setbase_done ; leave existing buffer state alone
                     ldd       FILE_BUFSIZ,u ; load requested buffer size
@@ -88,4 +91,38 @@ L_setbase_flag
 L_setbase_done
                     puls      u,pc      ; restore U and return
 
+                    IFNDEF NITROS9_C3
+* exit()'s flush: fflush every stream setbase has set up (fflush passes
+* over one not open for writing). Here rather than in tidyup.as, so only a
+* program that uses streams links it; F$Exit then closes the paths.
+L_setbase_flushall
+                    pshs      u         ; preserve caller's U register
+                    leau      __iob,y   ; start at the first FILE entry
+L_setbase_fa_next
+                    lda       FILE_FLAG,u ; load high FILE flags
+                    bita      #_INIT_HIGH ; set up by setbase?
+                    beq       L_setbase_fa_skip ; no: nothing buffered
+                    pshs      u         ; pass FILE pointer to fflush
+                    lbsr      _fflush   ; write its buffered output
+                    leas      2,s       ; discard staged FILE pointer
+L_setbase_fa_skip
+                    leau      FILE_SIZE,u ; next FILE entry
+                    leax      __iob+FILE_SIZE*(FILE_STDIO_COUNT+FILE_USER_COUNT),y ; end of FILE table
+                    pshs      x         ; stage end address for comparison
+                    cmpu      ,s++      ; past the last entry?
+                    blo       L_setbase_fa_next ; no: check the next one
+                    puls      u,pc      ; restore U and return
+                    ENDC
+
                     endsect   ;         end current section
+
+                    IFNDEF NITROS9_C3
+* CMOC's exit() runs the code linked into section destructors: flush every
+* stream there (tidyup.as), so a buffered stream's last output, stdout's
+* included, reaches its file. Linked with setbase, by every program that
+* buffers a stream. (C3's exit closes them itself, cfinish.as.)
+__tidyup            EXTERNAL  ;         import exit's stream cleanup
+                    section   destructors ; run by CMOC's exit()
+                    lbsr      __tidyup  ; flush every stream
+                    endsect   ;         end destructors section
+                    ENDC
