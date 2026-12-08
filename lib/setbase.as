@@ -52,6 +52,7 @@ L_setbase_known
                     orb       #_UNBUF   ; keep stdout unbuffered
                     stb       FILE_FLAG+1,u ; save low byte of FILE flags
 L_setbase_check
+                    ldb       FILE_FLAG+1,u ; reload low FILE flags (D held the path number)
                     andb      #_BIGBUF+_UNBUF ; skip allocation if buffer mode is already selected
                     bne       L_setbase_done ; leave existing buffer state alone
                     ldd       FILE_BUFSIZ,u ; load requested buffer size

@@ -70,7 +70,7 @@ floatfmttest: floatfmttest.c
 		-L$(CMOC_FLOAT_LIB_DIR) -lcmoc-float-mc6839_os9 -L../lib -lcf
 
 GRAPHICS_TESTS = wintest text40 text40edit gfx80 gfx80draw gfx40draw gfx40win gfx40buf
-TESTS	= oscontracttest abortchild aborttest attrwraptest compat3test ctypetest datmodstest defdrivetest dirapitest dirtest errmsgtest fdstreamtest filelayout filetest fiotest floatfmttest floattest forkhellotest forknooptest forknowaittest forktest fputctest getopttest gtest hello intercepttest intmathtest iotest lmultest longtest memtest misctest noop osgstattest osiotest osopenerrtest pipetest popentest printtest pwcryptest pwenttest randtest readwritetest searchtest setbuftest setjmptest setstest signaltest skiptest sleeptest stdioedgetest stdlibtest streamiotest stringexttest stringtest structcopytest syscalltest systemtest timetest utimetest
+TESTS	= oscontracttest abortchild aborttest attrwraptest compat3test ctypetest datmodstest defdrivetest dirapitest dirtest errmsgtest fdstreamtest filelayout filetest fiotest floatfmttest floattest forkhellotest forknooptest forknowaittest forktest fputctest getopttest gtest hello intercepttest intmathtest iotest lmultest longtest manyfilestest memtest misctest noop osgstattest osiotest osopenerrtest pipetest popentest printtest pwcryptest pwenttest randtest readwritetest searchtest setbuftest setjmptest setstest signaltest skiptest sleeptest stdioedgetest stdlibtest streamiotest stringexttest stringtest structcopytest syscalltest systemtest timetest utimetest
 ALL_TESTS = $(TESTS) $(GRAPHICS_TESTS)
 
 .PHONY: all dsk run clean help
