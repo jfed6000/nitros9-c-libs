@@ -178,6 +178,19 @@ There are several differences in this code:
 
 While passing parameters by reference may be a bit more typing, this is arguably a cleaner, more consistent approach to using the low-level I/O and other system calls, and is the path being pursued in the creation of this library.
 
+### Standard output is buffered
+
+`exit()` and a return from `main` flush every stream, so standard output is
+buffered like any other stream. On a terminal it is written at each newline
+and before a read from the terminal; text without a newline waits in the
+buffer. A program that mixes stdio with direct writes to path 1
+(`write(1, ...)`, `_os_write`, or CGFX, whose `_cgfx_write` does an `I$Write`
+on the path) must call `fflush(stdout)` before the direct write, as with any
+C library. Otherwise `printf("Score: %d", n)` followed by a CGFX cursor move
+comes out after the move. Until this change stdout was unbuffered, one system
+call per byte, so programs written against earlier versions may rely on the
+old order.
+
 ## Work to be done
 
 - More unit tests are needed, especially around the low-level OS-9 I/O layer,

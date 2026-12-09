@@ -104,6 +104,8 @@ echo readwritetest
 readwritetest >>>-readwritetest.out
 echo manyfilestest
 manyfilestest >>>-manyfilestest.out
+echo exitflushtest
+exitflushtest >>>-exitflushtest.out
 echo fputctest
 fputctest >>>-fputctest.out
 echo syscalltest
