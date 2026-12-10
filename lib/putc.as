@@ -70,9 +70,10 @@ store_buffered_char ldx       ,u        ; load current buffer pointer
                     andb      #_SCF     ; only SCF streams flush on newline
                     beq       putc_success ; buffered RBF devices can delay the write
                     ldb       stk_putc_char_byte+2,s ; reload character argument after saved U
-                    cmpb      #$0A      ; test for line-feed terminator
-                    bne       putc_success ; keep buffering until newline or full buffer
-                    ldb       #$0D      ; convert pending line terminator to carriage return
+                    cmpb      #$0D      ; CR: OS-9's line end ('\n' in Microware-style C)
+                    beq       flush_buffered_char ; write out the completed line
+                    cmpb      #$0A      ; LF: CMOC's '\n'
+                    bne       putc_success ; keep buffering until a line end or full buffer
 flush_buffered_char pshs      u         ; pass FILE pointer to flush helper
                     lbsr      _flush    ; write buffered data to the underlying path
                     std       ,s++      ; discard helper argument and capture return code
