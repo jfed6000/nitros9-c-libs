@@ -108,6 +108,8 @@ echo exitflushtest
 exitflushtest >>>-exitflushtest.out
 echo fputctest
 fputctest >>>-fputctest.out
+echo scflinetest
+scflinetest >>>-scflinetest.out
 echo syscalltest
 syscalltest >>>-syscalltest.out
 echo systemtest
